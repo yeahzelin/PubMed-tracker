@@ -149,32 +149,7 @@ AI 只会收到「领域主题 + 标题 + 摘要」，不会发送任何本地�
 
 数据派生自 [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR)（**GPL-3.0**）。ETL 脚本 `tools/build_journal_data.py` 负责：
 
-### 5.3 仓库结构（发布格式）
-
-即 `journal-rank-data/` 仓库内容（独立于本仓库，由 `tools/publish_journal_data.py` 发布）：
-
-    journal-rank-data/
-    ├── manifest.json                 # 索引：editions[] → groups[] → subs[]，含每小类的跨大类条数
-    ├── LICENSE                       # GPL-3.0（数据衍生自 GPL-3.0 作品）
-    └── data/
-        ├── cas2025/<group-slug>.csv  # 每个大类一文件
-        └── xr2026/<group-slug>.csv
-
-CSV 行格式：`name,cnname,issn,if,quartile,cas,top,sub,warn`
-
-- `issn`：多个刊号用 `;` 分隔；`sub`：小类 id 用 `|` 分隔。
-
-- `quartile` \= JCR 分区；`cas` \= 大类分区（1–4）；`top` \= 顶刊标记（是/Top）；`warn` \= 预警 / 在评提示。
-
-- **在线表用严格 CSV 解析（只认逗号）**，避免 `issn` 列内的 `;` 被当成列分隔符导致整行右移错位（这一 bug 在测试阶段已修复）。
-
-### 5.4 小类跨大类
-
-一个小类可能出现在**最多 16 个大类文件**里（例如 sub 22）。勾选某小类时，取数器会拉回**所有含该小类的文件**，再本地按 ISSN 去重合并，保证 **100% 覆盖**；若只取首个文件会漏掉约 17%。
-
-设置面板里小类后标注的「跨 N 类」黄色标记，就是在提示这个跨文件情况。
-
-### 5.5 设置面板三步用法
+### 5.3 设置面板三步用法
 
 入口：右上角齿轮 → “期刊表” 标签页 → “在线分区表” 子面板。
 
@@ -192,25 +167,8 @@ CSV 行格式：`name,cnname,issn,if,quartile,cas,top,sub,warn`
 
 3.  **拉取缓存**：点「拉取」按勾选**三路并发**下载对应大类 CSV，写入浏览器 IndexedDB（`jrdata` store），构建期刊索引；之后文献列表的期刊参考即来自在线表，重新评分自动生效。点「清除」可回落到内置表。
 
-### 5.6 发布到你的仓库（ETL → push）
 
-- 重新生成数据：`python tools/build_journal_data.py`（产物写入 `journal-data-out/`）。
-
-- 推送：
-
-  ```bash
-  python tools/publish_journal_data.py --push
-  ```
-
-  - 脚本用**隔离的 git worktree**（`--git-dir .git-publish --work-tree journal-data-out`），不碰工作区自身的版本控制。
-
-  - 首次推送需先在 <https://github.com/new> 手动创建空仓库（public，不要勾 README / .gitignore / LICENSE）。
-
-  - 单分支 `main`、`--force` 单提交（产物每跑全量重写，无需保留历史）。
-
-  - 仓库大小告警阈值 90 MB。
-
-### 5.7 CDN 与离线
+### 5.4 CDN 与离线
 
 - 取数源优先级：**jsDelivr 优先**（全球 CDN、CORS `*`），raw\.githubusercontent 兜底。
 
