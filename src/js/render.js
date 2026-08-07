@@ -508,8 +508,11 @@ function artCard(a, task) {
       [icon('ext', 13), el('span', { text: 'PubMed' })]),
     a.doi ? el('a.btn.btn-sm', { href: 'https://doi.org/' + a.doi, target: '_blank', rel: 'noopener' },
       [el('span', { text: 'DOI' })]) : null,
-    (AI.available() && a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr) && I18N_current !== 'en') ? el('button.btn.btn-sm', {
-      type: 'button', title: i18n('翻译成中文'),
+    (AI.available() && I18N_current !== 'en' && (
+      (a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr)) ||
+      (a.abstract && !a.abstractCn && /[a-zA-Z]{4}/.test(a.abstract))
+    )) ? el('button.btn.btn-sm', {
+      type: 'button', title: i18n('翻译一句话与摘要'),
       onclick: function (e) { translateOne(a, task, e.currentTarget); }
     }, [icon('globe', 13), el('span', { text: i18n('译') })]) : null,
     el('button.btn.btn-sm', {
@@ -561,6 +564,14 @@ function abstractBlock(a) {
     });
   } else {
     box.appendChild(el('p', { text: a.abstract }));
+  }
+
+  /* 中文摘要：附在英文全文之后 */
+  if (a.abstractCn) {
+    box.appendChild(el('div.abs-cn', null, [
+      el('span.lbl', { text: i18n('摘要中文翻译') }),
+      el('p', { text: a.abstractCn })
+    ]));
   }
 
   if (a.keywords && a.keywords.length) {

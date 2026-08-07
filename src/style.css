@@ -208,6 +208,9 @@ input[type=number]{width:76px}
 .abs-sec:last-child{margin-bottom:0}
 .abs-sec .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);display:block}
 .abs-sec p{margin:1px 0 0;font-size:14px;line-height:1.62;color:#2b3038}
+.abs-cn{margin:11px 0 4px;padding:9px 11px;background:#faf8ff;border-left:2px solid #a78bfa;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.abs-cn .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:#7c4ddb;display:block;margin-bottom:3px}
+.abs-cn p{margin:0;font-size:14px;line-height:1.65;color:#2b3038}
 .kw{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .kw span{font-size:12px;background:#f0f1f4;color:var(--ink2);padding:1px 7px;border-radius:4px}
 .sctab{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}

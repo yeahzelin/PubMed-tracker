@@ -220,6 +220,9 @@ input[type=number]{width:76px}
 .abs-sec:last-child{margin-bottom:0}
 .abs-sec .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);display:block}
 .abs-sec p{margin:1px 0 0;font-size:14px;line-height:1.62;color:#2b3038}
+.abs-cn{margin:11px 0 4px;padding:9px 11px;background:#faf8ff;border-left:2px solid #a78bfa;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.abs-cn .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:#7c4ddb;display:block;margin-bottom:3px}
+.abs-cn p{margin:0;font-size:14px;line-height:1.65;color:#2b3038}
 .kw{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .kw span{font-size:12px;background:#f0f1f4;color:var(--ink2);padding:1px 7px;border-radius:4px}
 .sctab{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
@@ -457,7 +460,7 @@ input[type=number]{width:76px}
     <span data-i18n="footer1">数据来源 NCBI PubMed E-utilities · 分区与影响因子为内置参考值，请以官方 JCR / 中科院分区为准</span><br>
     <span id="foot2"></span>
   </p>
-  <span id="buildStamp" hidden>2026-08-08 00:36</span>
+  <span id="buildStamp" hidden>2026-08-08 01:26</span>
 </main>
 
 <div id="modalSlot"></div>
@@ -1071,6 +1074,7 @@ var I18N = {
   "排除词": "Exclusion words",
   "排除词惩罚": "Exclusion penalty",
   "摘要全文": "Full abstract",
+  "摘要中文翻译": "Abstract (Chinese)",
   "收录 ": "Indexed ",
   "收录日": "Indexed date",
   "收录日期": "Indexed date",
@@ -1200,7 +1204,6 @@ var I18N = {
   "编辑：": "Edit: ",
   "缺少 issn 或 name 列": "Missing issn or name column",
   "美国": "United States",
-  "翻译成中文": "Translate to Chinese",
   "联系邮箱（可选）": "Contact email (optional)",
   "自定义": "Custom",
   "芬兰": "Finland",
@@ -2874,6 +2877,7 @@ function mergeArticle(oldA, newA) {
   if (oldA.ai && !newA.ai) m.ai = oldA.ai;
   if (oldA.tldr && !newA.tldr) m.tldr = oldA.tldr;
   if (oldA.tldrCn && !newA.tldrCn) m.tldrCn = oldA.tldrCn;
+  if (oldA.abstractCn && !newA.abstractCn) m.abstractCn = oldA.abstractCn;
   m.savedAt = oldA.savedAt || newA.savedAt;
   m.firstSeen = oldA.firstSeen || oldA.savedAt || newA.savedAt;
   return m;
@@ -4297,16 +4301,23 @@ var AI = {
       });
   },
 
-  // 把一句英文（文献结论 / 摘要）译成中文，返回纯中文译文文本
-  translateText: function (text, tries) {
+  // 把一篇文献的「一句话 + 摘要全文」一起译成中文，一次请求同时返回两者
+  // 返回 { tldrCn, abstractCn }
+  translateArticle: function (a, tries) {
     if (!AI.available()) return Promise.reject(new Error('AI 未配置'));
     tries = tries || 0;
-    var sysHint = '你是专业的医学文献翻译助手。把用户提供的英文翻译成中文，保留医学专业术语；只输出中文译文，不要任何解释、不要代码块、不要用引号或反引号包裹。';
-    var userText = '翻译下面这段英文（可能是一句文献结论或摘要）：\n\n' + text;
-    return AI._post(sysHint, userText, tries, 600).then(function (j) {
-      var t = (j.text || '').trim();
-      t = t.replace(/^["'\u0060\u2018\u2019\u201c\u201d]+|["'\u0060\u2018\u2019\u201c\u201d]+$/g, '').trim();
-      return t;
+    var tldr = a.tldr || '';
+    var abs = (a.abstract || '').slice(0, 10000);
+    if (!/[a-zA-Z]{4}/.test(tldr) && !/[a-zA-Z]{4}/.test(abs)) return Promise.reject(new Error('无英文可翻译'));
+    var sysHint = '你是专业的医学文献翻译助手。把用户提供的英文翻译成中文，保留医学专业术语。只输出一个 JSON 对象，不要任何解释、不要代码块、不要用引号或反引号包裹。JSON 结构为：{"tldr":"一句话的中文译文","abstract":"整段摘要的中文译文"}。若某一项原文为空，则对应译文也返回空字符串。';
+    var userText = '【一句话（英文）】\n' + (tldr || '(无)') + '\n\n【摘要全文（英文）】\n' + (abs || '(无摘要)');
+    return AI._post(sysHint, userText, tries, 8000).then(function (j) {
+      var parsed = AI.parseJson(j.text);
+      if (!parsed) throw new Error('AI 返回无法解析为 JSON');
+      return {
+        tldrCn: String(parsed.tldr || '').trim(),
+        abstractCn: String(parsed.abstract || '').trim()
+      };
     });
   },
 
@@ -5182,8 +5193,11 @@ function artCard(a, task) {
       [icon('ext', 13), el('span', { text: 'PubMed' })]),
     a.doi ? el('a.btn.btn-sm', { href: 'https://doi.org/' + a.doi, target: '_blank', rel: 'noopener' },
       [el('span', { text: 'DOI' })]) : null,
-    (AI.available() && a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr) && I18N_current !== 'en') ? el('button.btn.btn-sm', {
-      type: 'button', title: i18n('翻译成中文'),
+    (AI.available() && I18N_current !== 'en' && (
+      (a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr)) ||
+      (a.abstract && !a.abstractCn && /[a-zA-Z]{4}/.test(a.abstract))
+    )) ? el('button.btn.btn-sm', {
+      type: 'button', title: i18n('翻译一句话与摘要'),
       onclick: function (e) { translateOne(a, task, e.currentTarget); }
     }, [icon('globe', 13), el('span', { text: i18n('译') })]) : null,
     el('button.btn.btn-sm', {
@@ -5235,6 +5249,14 @@ function abstractBlock(a) {
     });
   } else {
     box.appendChild(el('p', { text: a.abstract }));
+  }
+
+  /* 中文摘要：附在英文全文之后 */
+  if (a.abstractCn) {
+    box.appendChild(el('div.abs-cn', null, [
+      el('span.lbl', { text: i18n('摘要中文翻译') }),
+      el('p', { text: a.abstractCn })
+    ]));
   }
 
   if (a.keywords && a.keywords.length) {
@@ -7180,12 +7202,16 @@ function runAiOne(a, task, btn) {
 
 /* ------------------------------ 批量 / 单篇中文翻译 ------------------------------ */
 
-/** 批量为「有英文一句话、尚无中文」的文献翻译（并发受 AI 并发数控制） */
+/** 批量为「有英文、尚无中文」的文献翻译（一句话 + 摘要，并发受 AI 并发数控制） */
 function translateBatch(task, arts) {
   var c = Settings.get().ai;
   if (!c.translateTldr || !AI.available()) return Promise.resolve();
   var list = (arts || []).filter(function (a) {
-    return a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr);
+    if (I18N_current === 'en') return false;
+    if (a.tldrCn && a.abstractCn) return false;          // 两者都已译
+    var hasEn = (a.tldr && /[a-zA-Z]{4}/.test(a.tldr)) ||
+                (a.abstract && /[a-zA-Z]{4}/.test(a.abstract));
+    return !!hasEn;
   });
   if (!list.length) return Promise.resolve();
   var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
@@ -7193,9 +7219,10 @@ function translateBatch(task, arts) {
   function worker() {
     if (idx >= list.length) return Promise.resolve();
     var a = list[idx++];
-    return AI.translateText(a.tldr).then(function (cn) {
-      a.tldrCn = cn;
-      return Store.patch(a.key, { tldrCn: cn });
+    return AI.translateArticle(a).then(function (r) {
+      a.tldrCn = r.tldrCn;
+      a.abstractCn = r.abstractCn;
+      return Store.patch(a.key, { tldrCn: r.tldrCn, abstractCn: r.abstractCn });
     }).catch(function () { failed++; }).then(function () { return worker(); });
   }
   var pool = [];
@@ -7203,25 +7230,23 @@ function translateBatch(task, arts) {
   return Promise.all(pool).then(function () { return; });
 }
 
-/** 单篇翻译，供卡片「译」按钮调用 */
+/** 单篇翻译，供卡片「译」按钮调用：一次请求同时翻译一句话 + 摘要全文 */
 function translateOne(a, task, btn) {
   if (I18N_current === 'en') return;   // 英文界面不启用「一句话」中文翻译
   if (!AI.available()) { toast('尚未配置 AI（设置 → AI）', 'err'); return; }
   if (btn) btn.disabled = true;
-  AI.translateText(a.tldr).then(function (cn) {
-    a.tldrCn = cn;
-    return Store.patch(a.key, { tldrCn: cn });
+  AI.translateArticle(a).then(function (r) {
+    a.tldrCn = r.tldrCn;
+    a.abstractCn = r.abstractCn;
+    return Store.patch(a.key, { tldrCn: r.tldrCn, abstractCn: r.abstractCn });
   }).then(function () {
     if (btn) btn.disabled = false;
-    UI.scoreOpen[a.key] = false;
-    UI.expanded[a.key] = false;
     renderPanel();
-    toast('已生成中文翻译', 'ok');
+    toast('已生成中文翻译（一句话 + 摘要）', 'ok');
   }).catch(function (err) {
     if (btn) btn.disabled = false;
     toast('翻译失败：' + (err && err.message || err), 'err', 5000);
-  });
-}
+  });}
 
 /* ------------------------------ 控件绑定 ------------------------------ */
 

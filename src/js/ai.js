@@ -181,16 +181,23 @@ var AI = {
       });
   },
 
-  // 把一句英文（文献结论 / 摘要）译成中文，返回纯中文译文文本
-  translateText: function (text, tries) {
+  // 把一篇文献的「一句话 + 摘要全文」一起译成中文，一次请求同时返回两者
+  // 返回 { tldrCn, abstractCn }
+  translateArticle: function (a, tries) {
     if (!AI.available()) return Promise.reject(new Error('AI 未配置'));
     tries = tries || 0;
-    var sysHint = '你是专业的医学文献翻译助手。把用户提供的英文翻译成中文，保留医学专业术语；只输出中文译文，不要任何解释、不要代码块、不要用引号或反引号包裹。';
-    var userText = '翻译下面这段英文（可能是一句文献结论或摘要）：\n\n' + text;
-    return AI._post(sysHint, userText, tries, 600).then(function (j) {
-      var t = (j.text || '').trim();
-      t = t.replace(/^["'\u0060\u2018\u2019\u201c\u201d]+|["'\u0060\u2018\u2019\u201c\u201d]+$/g, '').trim();
-      return t;
+    var tldr = a.tldr || '';
+    var abs = (a.abstract || '').slice(0, 10000);
+    if (!/[a-zA-Z]{4}/.test(tldr) && !/[a-zA-Z]{4}/.test(abs)) return Promise.reject(new Error('无英文可翻译'));
+    var sysHint = '你是专业的医学文献翻译助手。把用户提供的英文翻译成中文，保留医学专业术语。只输出一个 JSON 对象，不要任何解释、不要代码块、不要用引号或反引号包裹。JSON 结构为：{"tldr":"一句话的中文译文","abstract":"整段摘要的中文译文"}。若某一项原文为空，则对应译文也返回空字符串。';
+    var userText = '【一句话（英文）】\n' + (tldr || '(无)') + '\n\n【摘要全文（英文）】\n' + (abs || '(无摘要)');
+    return AI._post(sysHint, userText, tries, 8000).then(function (j) {
+      var parsed = AI.parseJson(j.text);
+      if (!parsed) throw new Error('AI 返回无法解析为 JSON');
+      return {
+        tldrCn: String(parsed.tldr || '').trim(),
+        abstractCn: String(parsed.abstract || '').trim()
+      };
     });
   },
 

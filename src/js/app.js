@@ -426,12 +426,16 @@ function runAiOne(a, task, btn) {
 
 /* ------------------------------ 批量 / 单篇中文翻译 ------------------------------ */
 
-/** 批量为「有英文一句话、尚无中文」的文献翻译（并发受 AI 并发数控制） */
+/** 批量为「有英文、尚无中文」的文献翻译（一句话 + 摘要，并发受 AI 并发数控制） */
 function translateBatch(task, arts) {
   var c = Settings.get().ai;
   if (!c.translateTldr || !AI.available()) return Promise.resolve();
   var list = (arts || []).filter(function (a) {
-    return a.tldr && !a.tldrCn && /[a-zA-Z]{4}/.test(a.tldr);
+    if (I18N_current === 'en') return false;
+    if (a.tldrCn && a.abstractCn) return false;          // 两者都已译
+    var hasEn = (a.tldr && /[a-zA-Z]{4}/.test(a.tldr)) ||
+                (a.abstract && /[a-zA-Z]{4}/.test(a.abstract));
+    return !!hasEn;
   });
   if (!list.length) return Promise.resolve();
   var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
@@ -439,9 +443,10 @@ function translateBatch(task, arts) {
   function worker() {
     if (idx >= list.length) return Promise.resolve();
     var a = list[idx++];
-    return AI.translateText(a.tldr).then(function (cn) {
-      a.tldrCn = cn;
-      return Store.patch(a.key, { tldrCn: cn });
+    return AI.translateArticle(a).then(function (r) {
+      a.tldrCn = r.tldrCn;
+      a.abstractCn = r.abstractCn;
+      return Store.patch(a.key, { tldrCn: r.tldrCn, abstractCn: r.abstractCn });
     }).catch(function () { failed++; }).then(function () { return worker(); });
   }
   var pool = [];
@@ -449,25 +454,23 @@ function translateBatch(task, arts) {
   return Promise.all(pool).then(function () { return; });
 }
 
-/** 单篇翻译，供卡片「译」按钮调用 */
+/** 单篇翻译，供卡片「译」按钮调用：一次请求同时翻译一句话 + 摘要全文 */
 function translateOne(a, task, btn) {
   if (I18N_current === 'en') return;   // 英文界面不启用「一句话」中文翻译
   if (!AI.available()) { toast('尚未配置 AI（设置 → AI）', 'err'); return; }
   if (btn) btn.disabled = true;
-  AI.translateText(a.tldr).then(function (cn) {
-    a.tldrCn = cn;
-    return Store.patch(a.key, { tldrCn: cn });
+  AI.translateArticle(a).then(function (r) {
+    a.tldrCn = r.tldrCn;
+    a.abstractCn = r.abstractCn;
+    return Store.patch(a.key, { tldrCn: r.tldrCn, abstractCn: r.abstractCn });
   }).then(function () {
     if (btn) btn.disabled = false;
-    UI.scoreOpen[a.key] = false;
-    UI.expanded[a.key] = false;
     renderPanel();
-    toast('已生成中文翻译', 'ok');
+    toast('已生成中文翻译（一句话 + 摘要）', 'ok');
   }).catch(function (err) {
     if (btn) btn.disabled = false;
     toast('翻译失败：' + (err && err.message || err), 'err', 5000);
-  });
-}
+  });}
 
 /* ------------------------------ 控件绑定 ------------------------------ */
 

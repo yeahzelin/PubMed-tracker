@@ -604,6 +604,7 @@ function mergeArticle(oldA, newA) {
   if (oldA.ai && !newA.ai) m.ai = oldA.ai;
   if (oldA.tldr && !newA.tldr) m.tldr = oldA.tldr;
   if (oldA.tldrCn && !newA.tldrCn) m.tldrCn = oldA.tldrCn;
+  if (oldA.abstractCn && !newA.abstractCn) m.abstractCn = oldA.abstractCn;
   m.savedAt = oldA.savedAt || newA.savedAt;
   m.firstSeen = oldA.firstSeen || oldA.savedAt || newA.savedAt;
   return m;
