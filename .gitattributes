@@ -1,0 +1,12 @@
+# 统一换行符处理，保证跨平台一致
+* text=auto eol=lf
+
+*.html text
+*.css text
+*.js text
+*.py text
+*.json text
+*.csv text
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
