@@ -104,7 +104,7 @@ AI 只会收到「领域主题 + 标题 + 摘要」，不会发送任何本地�
 
 ---
 
-## 4. 已支持的服务商（含 HKU 网关）
+## 4. 已支持的服务商（兼容 HKU 网关）
 
 | 选项 | 协议 | 鉴权头 | 备注 |
 |------|------|--------|------|
@@ -116,43 +116,6 @@ AI 只会收到「领域主题 + 标题 + 摘要」，不会发送任何本地�
 | **HKU Azure OpenAI（学生网关）** | OpenAI Chat Completions（地址特殊） | **`api-key`** | 需学校发放的有效 Key |
 | **HKU AWS Bedrock Claude（预览）** | Bedrock Converse | **`api-key`** | 需学校发放的有效 Key |
 | 自定义 | OpenAI 兼容 | `Authorization: Bearer` | 自己填 endpoint |
-
-> 两个 HKU 网关都走 `api.hku.hk`，鉴权统一用 **`api-key` 请求头**（不是 OpenAI 的 `Bearer`）。
-> 代码在 `src/js/ai.js` 的 `AI.presets` 里用 `kind` 区分：`openai` / `hku-openai` / `hku-claude`，
-> `AI.callOne` 据此分别拼接地址、设置请求头、构造请求体、解析响应。
-
-### 4.1 HKU Azure OpenAI（学生网关）
-
-- 网关根：`https://api.hku.hk/openai/student`
-- 实际请求：`POST {根}/deployments/{部署名}/chat/completions?api-version=2025-04-01-preview`
-  （部署名即模型名，由代码自动拼进路径）
-- 请求头：`Content-Type: application/json`、`Cache-Control: no-cache`、`api-key: {你的key}`
-- 请求体：仅 `messages`（含 `system` + `user` 角色）；部署名已在路径里，body 不再带 `model` 字段
-- 响应解析：`choices[0].message.content`
-- 可选模型（取自网关 OpenAPI 说明的 acceptable values）：
-  `gpt-4.1-nano`, `gpt-4.1-mini`, `gpt-4.1`, `o4-mini`, `gpt-5-nano`, `gpt-5-mini`,
-  `gpt-5-chat`, `gpt-5.1`, `gpt-5.4`, `gpt-5.5`
-- 速率（学生配额）：多数模型 5 次/分钟、300 次/天；`gpt-4.1` 等为 3 次/分钟。
-
-### 4.2 HKU AWS Bedrock Claude（预览）
-
-- 网关根：`https://api.hku.hk/claude/student`
-- 实际请求：`POST {根}/model/{模型名}/converse`（注意路径里必须带 `/student/`，否则 404 / 鉴权失败）
-- 请求头：`Content-Type: application/json`、`Cache-Control: no-cache`、`api-key: {你的key}`
-- 请求体（Bedrock Converse 格式，只发 `messages`，系统指令并入用户文本）：
-  ```json
-  {
-    "messages": [ { "role": "user", "content": [ { "type": "text", "text": "…系统提示…\n\n…用户文本…" } ] } ]
-  }
-  ```
-  > 该网关的 Converse schema 仅接受 `user` / `assistant` 角色，因此系统指令被并入用户文本。
-- 响应解析：`output.message.content[0].text`
-- 可选模型：`claude-haiku-4.5`, `claude-sonnet-4.6`, `claude-sonnet-5`, `claude-opus-4.6`
-- 速率（预览配额）：3 次/分钟；`claude-opus-4.6` 为 150 次/天，其余 300 次/天。
-
-> 配置来源：HKU 两个网关的 OpenAI / Bedrock 规格由学校统一发放，按对应文档填写地址 / 模型 / 鉴权头即可；本仓库不含任何密钥。
-
----
 
 ## 5. 在线分区表（在线拉取的期刊分区表）
 
@@ -169,15 +132,6 @@ AI 只会收到「领域主题 + 标题 + 摘要」，不会发送任何本地�
 ### 5.2 数据来源与合规
 
 数据派生自 [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR)（**GPL-3.0**）。ETL 脚本 `tools/build_journal_data.py` 负责：
-
-- 抓取 CAS（中科院）与 XR（新版）原始表，按 **ISSN** JOIN 对齐；
-- 按 21 个大类拆分为 `data/<edition>/<group-slug>.csv`；
-- 中文刊名按 ISSN 从 XR 表回填（仅约 34 个中国出版刊有）；
-- `Top` 标记兼容 `是 / Top / Y` 多种写法；
-- 预警 / 在评提示汉化（如 `在评 / Under Review (2026)`）；
-- 一并写出 `LICENSE`（GPL-3.0 全文）——因数据衍生自 GPL-3.0 作品，合规必需。
-
-当前产物含两套版本：`cas2025`（中科院 2025，21772 刊）、`xr2026`（新版 2026，22301 刊）。
 
 ### 5.3 仓库结构（发布格式）
 
@@ -198,7 +152,7 @@ CSV 行格式：`name,cnname,issn,if,quartile,cas,top,sub,warn`
 - `quartile` = JCR 分区；`cas` = 大类分区（1–4）；`top` = 顶刊标记（是/Top）；`warn` = 预警 / 在评提示。
 - **在线表用严格 CSV 解析（只认逗号）**，避免 `issn` 列内的 `;` 被当成列分隔符导致整行右移错位（这一 bug 在测试阶段已修复）。
 
-### 5.4 小类跨大类（覆盖率关键点）
+### 5.4 小类跨大类
 
 一个小类可能出现在**最多 16 个大类文件**里（例如 sub 22）。勾选某小类时，取数器会拉回**所有含该小类的文件**，再本地按 ISSN 去重合并，保证 **100% 覆盖**；若只取首个文件会漏掉约 17%。
 
@@ -239,9 +193,7 @@ CSV 行格式：`name,cnname,issn,if,quartile,cas,top,sub,warn`
 
 ## 6. 已知边界 / 注意点
 
-- **推理模型**：`o4-mini`、`gpt-5.*` 等可能不接受 `temperature`。代码按网关文档的通用 schema 发送，
-  若某模型返回 4xx，请换一个模型或在自定义里自行调整。
-- **HKU 网关可用性**：依赖学校网关发放的有效 Key，且需在配额内。连接不通时“测试连接”会给出错误明细。
+- **HKU 网关可用性**：开发者使用HKU网关进行AI功能测试，用户若使用HKU网关，需依赖学校发放的有效 Key，且需在配额内。连接不通时“测试连接”会给出错误明细。
 - **隐私**：Key 仅存本机；公网部署请勿在部署版填 Key。
 
 ---
