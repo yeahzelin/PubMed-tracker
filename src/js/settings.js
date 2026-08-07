@@ -423,6 +423,35 @@ function paneNcbi() {
 
 /* ------------------------------ AI ------------------------------ */
 
+/* 自绘 combobox 全局事件：点外部 / 滚动 / 缩放时关闭已注册的下拉层 */
+var _comboReg = [];
+var _comboGlobalBound = false;
+function _registerCombo(wrap, list, close) {
+  _comboReg.push({ wrap: wrap, list: list, close: close });
+  if (_comboGlobalBound) return;
+  _comboGlobalBound = true;
+  document.addEventListener('click', function (e) {
+    for (var i = 0; i < _comboReg.length; i++) {
+      var w = _comboReg[i];
+      if (!w.wrap.parentNode) continue; // 已脱离 DOM（面板重建）
+      if (w.wrap.classList.contains('open') && !w.wrap.contains(e.target)) w.close();
+    }
+  });
+  document.addEventListener('scroll', function (e) {
+    for (var i = 0; i < _comboReg.length; i++) {
+      var w = _comboReg[i];
+      if (!w.wrap.parentNode) continue;
+      if (w.wrap.classList.contains('open') && !w.list.contains(e.target)) w.close();
+    }
+  }, true);
+  window.addEventListener('resize', function () {
+    for (var i = 0; i < _comboReg.length; i++) {
+      var w = _comboReg[i];
+      if (w.wrap.classList.contains('open')) w.close();
+    }
+  });
+}
+
 function paneAi() {
   var c = Settings.get().ai;
   var enable = el('input', { type: 'checkbox' });
@@ -448,26 +477,71 @@ function paneAi() {
   var judgeThr = el('input', { type: 'number', value: String(c.judgeThreshold || 30), min: '1', max: '9999' });
   var rateWait = el('input', { type: 'number', value: String(c.rateLimitWait || 60), min: '1', max: '3600' });
 
-  // 模型控件：原生 combobox —— 既可下拉选择，也可手动填写（input + datalist）
+  // 模型控件：自绘 combobox —— 点箭头/聚焦展开候选，也可直接手动输入。
+  // 不用原生 <input list>+<datalist>：多数浏览器对它不显示可点击箭头，只能靠打字触发。
+  // 下拉层用 position:fixed 定位，避免被设置弹窗（.mask 滚动容器）裁剪。
   // 预设带 models 列表的（HKU 两个网关、DeepSeek 等）提供候选，其余为纯自由输入。
-  var _modelDl = null; // 当前挂到 body 的 datalist，切换服务商时移除旧的
+  var modelInput = null; // 实际模型输入框，保存/测试时读取其值
   function buildModelCtl(pv) {
     var pre = AI.presets[pv];
     var hasModels = !!(pre && pre.models && pre.models.length);
-    var attrs = { type: 'text', value: c.model || '' };
-    if (hasModels) attrs.list = 'mdl_' + pv;
-    var input = el('input', attrs);
-    if (hasModels) {
-      var dl = el('datalist', { id: 'mdl_' + pv },
-        pre.models.map(function (m) { return el('option', { value: m }); }));
-      if (_modelDl && _modelDl.parentNode) _modelDl.parentNode.removeChild(_modelDl);
-      document.body.appendChild(dl);
-      _modelDl = dl;
-    } else if (_modelDl && _modelDl.parentNode) {
-      _modelDl.parentNode.removeChild(_modelDl);
-      _modelDl = null;
+    if (!hasModels) {
+      modelInput = el('input', { type: 'text', value: c.model || '' });
+      return modelInput;
     }
-    return input;
+    var input = el('input', { type: 'text', value: c.model || '', autocomplete: 'off' });
+    modelInput = input;
+    var list = el('div.combo-list');
+    var wrap = el('div.combo', null, [
+      input,
+      el('button.combo-arrow', { type: 'button', 'aria-label': i18n('选择模型') }, [icon('down', 15)]),
+      list
+    ]);
+    function close() { wrap.classList.remove('open'); }
+    function render() {
+      clear(list);
+      var q = input.value.trim().toLowerCase();
+      var hits = pre.models.filter(function (m) { return !q || m.toLowerCase().indexOf(q) !== -1; });
+      if (!hits.length) {
+        list.appendChild(el('div.combo-empty', { text: i18n('没有匹配项，可直接输入') }));
+        return;
+      }
+      hits.forEach(function (m) {
+        var b = el('button.combo-opt', { type: 'button', text: m });
+        if (m === input.value.trim()) b.classList.add('cur');
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); }); // 保持输入框焦点
+        b.addEventListener('click', function () { input.value = m; close(); });
+        list.appendChild(b);
+      });
+    }
+    function open() {
+      render();
+      var r = input.getBoundingClientRect();
+      list.style.left = r.left + 'px';
+      list.style.width = Math.max(r.width, 220) + 'px';
+      var spaceBelow = window.innerHeight - (r.bottom + 8);
+      if (spaceBelow < 160) {
+        list.style.top = (r.top - 4) + 'px';
+        list.style.transform = 'translateY(-100%)'; // 向上展开
+        list.style.maxHeight = Math.min(224, Math.max(120, r.top - 12)) + 'px';
+      } else {
+        list.style.top = (r.bottom + 4) + 'px';
+        list.style.transform = 'none';
+        list.style.maxHeight = Math.min(224, Math.max(120, spaceBelow - 8)) + 'px';
+      }
+      wrap.classList.add('open');
+    }
+    wrap.querySelector('.combo-arrow').addEventListener('click', function () {
+      if (wrap.classList.contains('open')) close(); else open();
+    });
+    input.addEventListener('focus', open);
+    input.addEventListener('input', function () { if (wrap.classList.contains('open')) render(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') close();
+      if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); open(); }
+    });
+    _registerCombo(wrap, list, close);
+    return wrap;
   }
   var modelCtl = buildModelCtl(c.provider);
 
@@ -543,7 +617,7 @@ function paneAi() {
           c.provider = provider.value;
           c.endpoint = epVal;
           c.apiKey = key.value.trim();
-          c.model = modelCtl.value.trim();
+          c.model = modelInput.value.trim();
           c.concurrency = clamp(parseInt(conc.value, 10) || 3, 1, 8);
           c.maxPerRun = clamp(parseInt(maxN.value, 10) || 60, 5, 300);
           c.blend = clamp((parseInt(blend.value, 10) || 0) / 100, 0, 1);
@@ -560,7 +634,7 @@ function paneAi() {
           var preChosen = AI.presets[provider.value];
           c.endpoint = ep.value.trim() || (preChosen && preChosen.base) || '';
           c.apiKey = key.value.trim();
-          c.model = modelCtl.value.trim(); c.enabled = true;
+          c.model = modelInput.value.trim(); c.enabled = true;
           Settings.save();
           btn.disabled = true;
           testOut.textContent = i18n('测试中…');
