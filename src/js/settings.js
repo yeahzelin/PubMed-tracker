@@ -465,8 +465,10 @@ function paneAi() {
     optEl('siliconflow', i18n('硅基流动 SiliconFlow'), c.provider),
     optEl('dashscope', i18n('阿里百炼 / 通义（兼容模式）'), c.provider),
     optEl('ollama', i18n('本地 Ollama（OpenAI 兼容）'), c.provider),
-    optEl('hkuOpenai', i18n('HKU Azure OpenAI（学生网关）'), c.provider),
-    optEl('hkuClaude', i18n('HKU AWS Bedrock Claude（预览）'), c.provider),
+    optEl('hkuOpenai', i18n('HKU Azure OpenAI（学生 student）'), c.provider),
+    optEl('hkuClaude', i18n('HKU AWS Bedrock Claude（学生 student）'), c.provider),
+    optEl('hkuOpenaiStaff', i18n('HKU Azure OpenAI（教工 staff）'), c.provider),
+    optEl('hkuClaudeStaff', i18n('HKU AWS Bedrock Claude（教工 staff）'), c.provider),
     optEl('custom', i18n('自定义'), c.provider)
   ]);
   var ep = el('input', { type: 'text', value: c.endpoint || '' });
@@ -480,7 +482,7 @@ function paneAi() {
   // 模型控件：自绘 combobox —— 点箭头/聚焦展开候选，也可直接手动输入。
   // 不用原生 <input list>+<datalist>：多数浏览器对它不显示可点击箭头，只能靠打字触发。
   // 下拉层用 position:fixed 定位，避免被设置弹窗（.mask 滚动容器）裁剪。
-  // 预设带 models 列表的（HKU 两个网关、DeepSeek 等）提供候选，其余为纯自由输入。
+  // 预设带 models 列表的（HKU 四个网关、DeepSeek 等）提供候选，其余为纯自由输入。
   var modelInput = null; // 实际模型输入框，保存/测试时读取其值
   function buildModelCtl(pv) {
     var pre = AI.presets[pv];
@@ -489,7 +491,13 @@ function paneAi() {
       modelInput = el('input', { type: 'text', value: c.model || '' });
       return modelInput;
     }
-    var input = el('input', { type: 'text', value: c.model || '', autocomplete: 'off' });
+    var input = el('input', {
+      type: 'text',
+      // 带固定模型列表的预设不预填默认模型：仅当已保存的模型恰好在该列表里才回显，
+      // 否则保持空白，让用户在下拉里选或直接输入（避免把其它 provider 的旧 model 带过来）。
+      value: (c.model && pre.models.indexOf(c.model) >= 0) ? c.model : '',
+      autocomplete: 'off'
+    });
     modelInput = input;
     var list = el('div.combo-list');
     var wrap = el('div.combo', null, [
@@ -548,14 +556,27 @@ function paneAi() {
   // 网关相关提示：HKU 用 api-key 头、地址取网关根
   var epHint = el('div.hint');
   var keyHint = el('div.hint');
+  var limitHint = el('div.hint');
   function refreshHints(pv) {
     var pre = AI.presets[pv];
     if (pre && pre.kind && pre.kind.indexOf('hku') === 0) {
       epHint.textContent = i18n('HKU 网关地址（模型名会自动拼到请求路径上，一般不需要改）。');
       keyHint.textContent = i18n('Key 保存在本机浏览器。HKU 网关用 `api-key` 请求头鉴权（不是 OpenAI 的 Bearer）。部署到公网时请勿填 Key。');
+      if (pv === 'hkuOpenai') {
+        limitHint.textContent = i18n('HKU OpenAI（学生）速率参考：多数模型 3–5 次/分钟，日配额 300 次/天（gpt-5.5 为 150 次/天）。');
+      } else if (pv === 'hkuOpenaiStaff') {
+        limitHint.textContent = i18n('HKU OpenAI（教工）速率参考：多数模型 3–5 次/分钟，日配额约 300 次/天。');
+      } else if (pv === 'hkuClaude') {
+        limitHint.textContent = i18n('HKU Claude（学生）配额参考：claude-haiku-4.5 / sonnet-4.6 / sonnet-5 日配额 300 次/天，claude-opus-4.6 为 150 次/天。');
+      } else if (pv === 'hkuClaudeStaff') {
+        limitHint.textContent = i18n('HKU Claude（教工）配额参考：3 次/分钟；haiku-4.5 / sonnet-4.6 / sonnet-5 日 300 次/天 + 月 900 次/月，opus-4.6 日 150 次/天 + 月 450 次/月，总上限 500 次/天。');
+      } else {
+        limitHint.textContent = '';
+      }
     } else {
       epHint.textContent = '';
       keyHint.textContent = i18n('Key 只保存在本机浏览器里。如果你把这个页面部署到公网，请不要在部署版里填 Key。');
+      limitHint.textContent = '';
     }
   }
   refreshHints(c.provider);
@@ -605,6 +626,7 @@ function paneAi() {
       el('div.frow', null, [el('label', { text: i18n('单次研判阈值（篇）') }), judgeThr]),
       el('div.frow', null, [el('label', { text: i18n('429 限额等待（秒）') }), rateWait])
     ]),
+    limitHint,
     el('div.hint', { text: i18n('更新文献时只跑本地规则打分；AI 研判改由面板上的「AI 研判」按钮显式触发。待研判篇数超过「单次阈值」会二次确认；HKU 网关返回 429 时，按「限额等待」秒数自动暂停整批，恢复后再继续。') }),
     el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, [
       el('button.btn.btn-pri', {

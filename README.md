@@ -91,8 +91,9 @@ python -m http.server 8766
 
 - **启用开关**：不启用时纯本地规则打分。
 
-- **服务商**：见下表。选 HKU 两个网关时，“模型名”会变成下拉框（部署名/模型名固定可选），
-  “API 地址”自动填好网关根地址（一般不用改）。
+- **服务商**：见下表。选带固定模型列表的预设（HKU 四个网关、DeepSeek）时，“模型名”变成可下拉选择的
+  输入框（点右侧箭头或聚焦即展开候选，也可直接手填任意模型名），且**默认保持空白、不预填默认模型**，
+  由用户主动选择或输入；“API 地址”自动填好网关根地址（一般不用改）。
 
 - **API Key**：只存本机浏览器。**部署到公网时不要填 Key。**
 
@@ -122,9 +123,13 @@ AI 只会收到「领域主题 + 标题 + 摘要」，不会发送任何本地�
 | 硅基流动 SiliconFlow               | OpenAI 兼容                         | `Authorization: Bearer` |                                                                                                                                                 |
 | 阿里百炼 / 通义                    | OpenAI 兼容                         | `Authorization: Bearer` |                                                                                                                                                 |
 | 本地 Ollama                        | OpenAI 兼容                         | `Authorization: Bearer` | `localhost`                                                                                                                                     |
-| **HKU Azure OpenAI（学生网关）**   | OpenAI Chat Completions（地址特殊） | `api-key`               | 需学校发放的有效 Key                                                                                                                            |
-| **HKU AWS Bedrock Claude（预览）** | Bedrock Converse                    | `api-key`               | 需学校发放的有效 Key                                                                                                                            |
+| **HKU Azure OpenAI（学生 student）**   | OpenAI Chat Completions（地址特殊） | `api-key`               | 网关根 `https://api.hku.hk/openai/student`（学生账号）                                                                                          |
+| **HKU AWS Bedrock Claude（学生 student）** | Bedrock Converse                    | `api-key`               | 网关根 `https://api.hku.hk/claude/student`（学生账号）                                                                                        |
+| **HKU Azure OpenAI（教工 staff）**     | OpenAI Chat Completions（地址特殊） | `api-key`               | 网关根 `https://api.hku.hk/openai`（教工账号）                                                                                                  |
+| **HKU AWS Bedrock Claude（教工 staff）** | Bedrock Converse                    | `api-key`               | 网关根 `https://api.hku.hk/claude`（教工账号）                                                                                                |
 | 自定义                             | OpenAI 兼容                         | `Authorization: Bearer` | 自己填 endpoint                                                                                                                                 |
+
+> **HKU 网关限额速览**（设置面板里按所选服务商也会显示）：OpenAI（学生/教工）多数模型约 3–5 次/分钟、日配额 300 次/天（gpt-5.5 为 150 次/天）；Claude（学生）haiku/sonnet-4.6/sonnet-5 日 300 次/天、opus-4.6 日 150 次/天；Claude（教工）3 次/分钟，haiku/sonnet 系列日 300 + 月 900，opus-4.6 日 150 + 月 450，总上限 500 次/天。超限返回 429 时工作台会自动按「429 限额等待」秒数暂停整批后继续。
 
 ## 5. 在线分区表（在线拉取的期刊分区表）
 

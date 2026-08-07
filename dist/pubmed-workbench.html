@@ -457,7 +457,7 @@ input[type=number]{width:76px}
     <span data-i18n="footer1">数据来源 NCBI PubMed E-utilities · 分区与影响因子为内置参考值，请以官方 JCR / 中科院分区为准</span><br>
     <span id="foot2"></span>
   </p>
-  <span id="buildStamp" hidden>2026-08-07 23:54</span>
+  <span id="buildStamp" hidden>2026-08-08 00:36</span>
 </main>
 
 <div id="modalSlot"></div>
@@ -885,8 +885,14 @@ var I18N = {
   "EDAT 是文献进入 PubMed 的日期，最适合「每天看新的」。PDAT 是期刊出版日期，会出现大量回溯条目。": "EDAT is when the article entered PubMed — best for \"what is new\". PDAT is the journal publication date and yields many back-dated items.",
   "Firefox 一般可直接打开 file://。": "Firefox can usually open file:// directly.",
   "Firefox 一般可直接打开 file://，但本地服务器最稳。": "Firefox can usually open file:// directly, but a local server is most reliable.",
-  "HKU AWS Bedrock Claude（预览）": "HKU AWS Bedrock Claude (preview)",
-  "HKU Azure OpenAI（学生网关）": "HKU Azure OpenAI (student gateway)",
+  "HKU Azure OpenAI（学生 student）": "HKU Azure OpenAI (student)",
+  "HKU AWS Bedrock Claude（学生 student）": "HKU AWS Bedrock Claude (student)",
+  "HKU Azure OpenAI（教工 staff）": "HKU Azure OpenAI (staff)",
+  "HKU AWS Bedrock Claude（教工 staff）": "HKU AWS Bedrock Claude (staff)",
+  "HKU OpenAI（学生）速率参考：多数模型 3–5 次/分钟，日配额 300 次/天（gpt-5.5 为 150 次/天）。": "HKU OpenAI (student) rate reference: most models 3–5 req/min, daily quota 300/day (gpt-5.5: 150/day).",
+  "HKU OpenAI（教工）速率参考：多数模型 3–5 次/分钟，日配额约 300 次/天。": "HKU OpenAI (staff) rate reference: most models 3–5 req/min, daily quota ~300/day.",
+  "HKU Claude（学生）配额参考：claude-haiku-4.5 / sonnet-4.6 / sonnet-5 日配额 300 次/天，claude-opus-4.6 为 150 次/天。": "HKU Claude (student) quota: haiku-4.5 / sonnet-4.6 / sonnet-5 300/day, opus-4.6 150/day.",
+  "HKU Claude（教工）配额参考：3 次/分钟；haiku-4.5 / sonnet-4.6 / sonnet-5 日 300 次/天 + 月 900 次/月，opus-4.6 日 150 次/天 + 月 450 次/月，总上限 500 次/天。": "HKU Claude (staff) quota: 3 req/min; haiku-4.5 / sonnet-4.6 / sonnet-5 300/day + 900/month, opus-4.6 150/day + 450/month, max 500/day.",
   "HKU 网关地址（模型名会自动拼到请求路径上，一般不需要改）。": "HKU gateway address (the model name is appended to the request path automatically; usually no change needed).",
   "IF 中位数": "IF median",
   "IF 数据源：在线分区表同步（最新）": "IF source: online partition table (synced, latest)",
@@ -4114,8 +4120,9 @@ function articlesToCSV(arts) {
  * AI 相关性研判（可选，不填 key 就完全不启用）
  * 兼容 OpenAI Chat Completions 协议（OpenAI / DeepSeek / 通义 / 硅基流动 /
  * 本地 Ollama+OpenAI 兼容层 都能用，只改 endpoint + model）；
- * 另内置两个 HKU 网关：HKU Azure OpenAI 学生网关、HKU AWS Bedrock Claude
- * 网关（见 AI.presets 里的 kind 分支，请求/鉴权/响应解析各自不同）。
+ * 另内置四个 HKU 网关：Azure OpenAI 与 Bedrock Claude 各分「学生 / 教工(staff)」
+ * 两套（见 AI.presets 里的 kind 分支，请求/鉴权/响应解析各自不同；staff 与
+ * student 的差异只在网关根地址，student 多一段 /student/）。
  * 只发送 标题 + 摘要 + 领域主题，不发送任何本地隐私数据。
  * ========================================================================== */
 
@@ -4136,9 +4143,10 @@ var AI = {
 
   // 每个预设的 kind 决定「请求地址拼法 / 鉴权头 / 请求体 / 响应解析」：
   //   openai     → OpenAI Chat Completions 兼容（Authorization: Bearer，响应 choices[].message.content）
-  //   hku-openai → HKU Azure OpenAI 学生网关（部署名嵌在路径里，api-key 头，响应同 OpenAI）
+  //   hku-openai → HKU Azure OpenAI 网关（部署名嵌在路径里，api-key 头，响应同 OpenAI）
   //   hku-claude → HKU AWS Bedrock Claude 网关（Converse 协议，api-key 头，响应 output.message.content[].text）
-  // 两个 HKU 网关都走 api.hku.hk，鉴权统一用 `api-key` 请求头（不是 Bearer）。
+  // HKU 网关都走 api.hku.hk，鉴权统一用 `api-key` 请求头（不是 Bearer）。
+  // student（学生）与 staff（教工）各一对 OpenAI + Claude，差异只在网关根地址（staff 无 /student 段）。
   presets: {
     openai:      { kind: 'openai', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
     deepseek:    { kind: 'openai', endpoint: 'https://api.deepseek.com/chat/completions', model: 'deepseek-v4-flash',
@@ -4149,6 +4157,10 @@ var AI = {
     hkuOpenai:   { kind: 'hku-openai', base: 'https://api.hku.hk/openai/student', model: 'gpt-4.1-nano',
                    models: ['gpt-4.1-nano','gpt-4.1-mini','gpt-4.1','o4-mini','gpt-5-nano','gpt-5-mini','gpt-5-chat','gpt-5.1','gpt-5.4','gpt-5.5'] },
     hkuClaude:   { kind: 'hku-claude', base: 'https://api.hku.hk/claude/student', model: 'claude-haiku-4.5',
+                   models: ['claude-haiku-4.5','claude-sonnet-4.6','claude-sonnet-5','claude-opus-4.6'] },
+    hkuOpenaiStaff: { kind: 'hku-openai', base: 'https://api.hku.hk/openai', model: 'gpt-4.1-nano',
+                   models: ['gpt-4.1-nano','gpt-4.1-mini','gpt-4.1','o4-mini','gpt-5-nano','gpt-5-mini','gpt-5-chat','gpt-5.1','gpt-5.4','gpt-5.5'] },
+    hkuClaudeStaff: { kind: 'hku-claude', base: 'https://api.hku.hk/claude', model: 'claude-haiku-4.5',
                    models: ['claude-haiku-4.5','claude-sonnet-4.6','claude-sonnet-5','claude-opus-4.6'] },
     custom:      { kind: 'openai', endpoint: '', model: '' }
   },
@@ -5977,8 +5989,10 @@ function paneAi() {
     optEl('siliconflow', i18n('硅基流动 SiliconFlow'), c.provider),
     optEl('dashscope', i18n('阿里百炼 / 通义（兼容模式）'), c.provider),
     optEl('ollama', i18n('本地 Ollama（OpenAI 兼容）'), c.provider),
-    optEl('hkuOpenai', i18n('HKU Azure OpenAI（学生网关）'), c.provider),
-    optEl('hkuClaude', i18n('HKU AWS Bedrock Claude（预览）'), c.provider),
+    optEl('hkuOpenai', i18n('HKU Azure OpenAI（学生 student）'), c.provider),
+    optEl('hkuClaude', i18n('HKU AWS Bedrock Claude（学生 student）'), c.provider),
+    optEl('hkuOpenaiStaff', i18n('HKU Azure OpenAI（教工 staff）'), c.provider),
+    optEl('hkuClaudeStaff', i18n('HKU AWS Bedrock Claude（教工 staff）'), c.provider),
     optEl('custom', i18n('自定义'), c.provider)
   ]);
   var ep = el('input', { type: 'text', value: c.endpoint || '' });
@@ -5992,7 +6006,7 @@ function paneAi() {
   // 模型控件：自绘 combobox —— 点箭头/聚焦展开候选，也可直接手动输入。
   // 不用原生 <input list>+<datalist>：多数浏览器对它不显示可点击箭头，只能靠打字触发。
   // 下拉层用 position:fixed 定位，避免被设置弹窗（.mask 滚动容器）裁剪。
-  // 预设带 models 列表的（HKU 两个网关、DeepSeek 等）提供候选，其余为纯自由输入。
+  // 预设带 models 列表的（HKU 四个网关、DeepSeek 等）提供候选，其余为纯自由输入。
   var modelInput = null; // 实际模型输入框，保存/测试时读取其值
   function buildModelCtl(pv) {
     var pre = AI.presets[pv];
@@ -6001,7 +6015,13 @@ function paneAi() {
       modelInput = el('input', { type: 'text', value: c.model || '' });
       return modelInput;
     }
-    var input = el('input', { type: 'text', value: c.model || '', autocomplete: 'off' });
+    var input = el('input', {
+      type: 'text',
+      // 带固定模型列表的预设不预填默认模型：仅当已保存的模型恰好在该列表里才回显，
+      // 否则保持空白，让用户在下拉里选或直接输入（避免把其它 provider 的旧 model 带过来）。
+      value: (c.model && pre.models.indexOf(c.model) >= 0) ? c.model : '',
+      autocomplete: 'off'
+    });
     modelInput = input;
     var list = el('div.combo-list');
     var wrap = el('div.combo', null, [
@@ -6060,14 +6080,27 @@ function paneAi() {
   // 网关相关提示：HKU 用 api-key 头、地址取网关根
   var epHint = el('div.hint');
   var keyHint = el('div.hint');
+  var limitHint = el('div.hint');
   function refreshHints(pv) {
     var pre = AI.presets[pv];
     if (pre && pre.kind && pre.kind.indexOf('hku') === 0) {
       epHint.textContent = i18n('HKU 网关地址（模型名会自动拼到请求路径上，一般不需要改）。');
       keyHint.textContent = i18n('Key 保存在本机浏览器。HKU 网关用 `api-key` 请求头鉴权（不是 OpenAI 的 Bearer）。部署到公网时请勿填 Key。');
+      if (pv === 'hkuOpenai') {
+        limitHint.textContent = i18n('HKU OpenAI（学生）速率参考：多数模型 3–5 次/分钟，日配额 300 次/天（gpt-5.5 为 150 次/天）。');
+      } else if (pv === 'hkuOpenaiStaff') {
+        limitHint.textContent = i18n('HKU OpenAI（教工）速率参考：多数模型 3–5 次/分钟，日配额约 300 次/天。');
+      } else if (pv === 'hkuClaude') {
+        limitHint.textContent = i18n('HKU Claude（学生）配额参考：claude-haiku-4.5 / sonnet-4.6 / sonnet-5 日配额 300 次/天，claude-opus-4.6 为 150 次/天。');
+      } else if (pv === 'hkuClaudeStaff') {
+        limitHint.textContent = i18n('HKU Claude（教工）配额参考：3 次/分钟；haiku-4.5 / sonnet-4.6 / sonnet-5 日 300 次/天 + 月 900 次/月，opus-4.6 日 150 次/天 + 月 450 次/月，总上限 500 次/天。');
+      } else {
+        limitHint.textContent = '';
+      }
     } else {
       epHint.textContent = '';
       keyHint.textContent = i18n('Key 只保存在本机浏览器里。如果你把这个页面部署到公网，请不要在部署版里填 Key。');
+      limitHint.textContent = '';
     }
   }
   refreshHints(c.provider);
@@ -6117,6 +6150,7 @@ function paneAi() {
       el('div.frow', null, [el('label', { text: i18n('单次研判阈值（篇）') }), judgeThr]),
       el('div.frow', null, [el('label', { text: i18n('429 限额等待（秒）') }), rateWait])
     ]),
+    limitHint,
     el('div.hint', { text: i18n('更新文献时只跑本地规则打分；AI 研判改由面板上的「AI 研判」按钮显式触发。待研判篇数超过「单次阈值」会二次确认；HKU 网关返回 429 时，按「限额等待」秒数自动暂停整批，恢复后再继续。') }),
     el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, [
       el('button.btn.btn-pri', {

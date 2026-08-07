@@ -4,8 +4,9 @@
  * AI 相关性研判（可选，不填 key 就完全不启用）
  * 兼容 OpenAI Chat Completions 协议（OpenAI / DeepSeek / 通义 / 硅基流动 /
  * 本地 Ollama+OpenAI 兼容层 都能用，只改 endpoint + model）；
- * 另内置两个 HKU 网关：HKU Azure OpenAI 学生网关、HKU AWS Bedrock Claude
- * 网关（见 AI.presets 里的 kind 分支，请求/鉴权/响应解析各自不同）。
+ * 另内置四个 HKU 网关：Azure OpenAI 与 Bedrock Claude 各分「学生 / 教工(staff)」
+ * 两套（见 AI.presets 里的 kind 分支，请求/鉴权/响应解析各自不同；staff 与
+ * student 的差异只在网关根地址，student 多一段 /student/）。
  * 只发送 标题 + 摘要 + 领域主题，不发送任何本地隐私数据。
  * ========================================================================== */
 
@@ -26,9 +27,10 @@ var AI = {
 
   // 每个预设的 kind 决定「请求地址拼法 / 鉴权头 / 请求体 / 响应解析」：
   //   openai     → OpenAI Chat Completions 兼容（Authorization: Bearer，响应 choices[].message.content）
-  //   hku-openai → HKU Azure OpenAI 学生网关（部署名嵌在路径里，api-key 头，响应同 OpenAI）
+  //   hku-openai → HKU Azure OpenAI 网关（部署名嵌在路径里，api-key 头，响应同 OpenAI）
   //   hku-claude → HKU AWS Bedrock Claude 网关（Converse 协议，api-key 头，响应 output.message.content[].text）
-  // 两个 HKU 网关都走 api.hku.hk，鉴权统一用 `api-key` 请求头（不是 Bearer）。
+  // HKU 网关都走 api.hku.hk，鉴权统一用 `api-key` 请求头（不是 Bearer）。
+  // student（学生）与 staff（教工）各一对 OpenAI + Claude，差异只在网关根地址（staff 无 /student 段）。
   presets: {
     openai:      { kind: 'openai', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
     deepseek:    { kind: 'openai', endpoint: 'https://api.deepseek.com/chat/completions', model: 'deepseek-v4-flash',
@@ -39,6 +41,10 @@ var AI = {
     hkuOpenai:   { kind: 'hku-openai', base: 'https://api.hku.hk/openai/student', model: 'gpt-4.1-nano',
                    models: ['gpt-4.1-nano','gpt-4.1-mini','gpt-4.1','o4-mini','gpt-5-nano','gpt-5-mini','gpt-5-chat','gpt-5.1','gpt-5.4','gpt-5.5'] },
     hkuClaude:   { kind: 'hku-claude', base: 'https://api.hku.hk/claude/student', model: 'claude-haiku-4.5',
+                   models: ['claude-haiku-4.5','claude-sonnet-4.6','claude-sonnet-5','claude-opus-4.6'] },
+    hkuOpenaiStaff: { kind: 'hku-openai', base: 'https://api.hku.hk/openai', model: 'gpt-4.1-nano',
+                   models: ['gpt-4.1-nano','gpt-4.1-mini','gpt-4.1','o4-mini','gpt-5-nano','gpt-5-mini','gpt-5-chat','gpt-5.1','gpt-5.4','gpt-5.5'] },
+    hkuClaudeStaff: { kind: 'hku-claude', base: 'https://api.hku.hk/claude', model: 'claude-haiku-4.5',
                    models: ['claude-haiku-4.5','claude-sonnet-4.6','claude-sonnet-5','claude-opus-4.6'] },
     custom:      { kind: 'openai', endpoint: '', model: '' }
   },
