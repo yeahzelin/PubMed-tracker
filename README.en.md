@@ -4,7 +4,7 @@
 
 English · [**中文**](./README.md)
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
 ![Platform](https://img.shields.io/badge/Platform-Web-brightgreen)
 ![Dependency](https://img.shields.io/badge/Dependency-Zero-orange)
 ![Data](https://img.shields.io/badge/Data-Local%20Only-important)
@@ -178,8 +178,8 @@ The publish script uses an **isolated git worktree** so it never touches this re
 
 | Part | License | Notes |
 | --- | --- | --- |
-| Tool code (this repo) | **MIT** | Free to use, modify, and commercially use |
-| Journal quartile data (separate repo [journal-rank-data](https://github.com/yeahzelin/journal-rank-data)) | **GPL-3.0** | Derived from [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR) (GPL-3.0) |
+| Tool code (this repo) | **GPL-3.0** | Copyleft: free to use, modify, and commercially use; derivatives must be released under GPL-3.0 |
+| Journal quartile data (separate repo [journal-rank-data](https://github.com/yeahzelin/journal-rank-data)) | **GPL-3.0** | Derived from [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR) (GPL-3.0), consistent with the code license |
 
 ---
 
@@ -209,4 +209,4 @@ Data lives in your browser's IndexedDB and is not normally lost. Export an archi
 
 ## 📄 License
 
-Code: **MIT**; journal quartile data: **GPL-3.0** (see "Data sources & licenses" above).
+Both the tool code and the journal quartile data are licensed under **GPL-3.0** (see "Data sources & licenses" above).

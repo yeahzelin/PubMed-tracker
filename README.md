@@ -4,7 +4,7 @@
 
 [**English**](./README.en.md) · 中文
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
 ![Platform](https://img.shields.io/badge/Platform-Web-brightgreen)
 ![Dependency](https://img.shields.io/badge/Dependency-Zero-orange)
 ![Data](https://img.shields.io/badge/Data-Local%20Only-important)
@@ -178,8 +178,8 @@ python tools/publish_journal_data.py --push   # 发布到 yeahzelin/journal-rank
 
 | 部分 | 许可 | 说明 |
 | --- | --- | --- |
-| 工具代码（本仓库） | **MIT** | 可自由使用、修改、商用 |
-| 期刊分区数据（独立仓库 [journal-rank-data](https://github.com/yeahzelin/journal-rank-data)） | **GPL-3.0** | 数据派生自 [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR)（GPL-3.0） |
+| 工具代码（本仓库） | **GPL-3.0** | Copyleft：可自由使用、修改、商用，衍生作品须以 GPL-3.0 发布 |
+| 期刊分区数据（独立仓库 [journal-rank-data](https://github.com/yeahzelin/journal-rank-data)） | **GPL-3.0** | 数据派生自 [hitfyd/ShowJCR](https://github.com/hitfyd/ShowJCR)（GPL-3.0），与代码许可一致 |
 
 ---
 
@@ -209,4 +209,4 @@ HKU 网关需要学校发放的有效 Key，且受配额限制；连接不通时
 
 ## 📄 License
 
-代码 **MIT**；期刊分区数据 **GPL-3.0**（见上文「数据来源与许可」）。
+本项目代码与期刊分区数据均采用 **GPL-3.0**（见上文「数据来源与许可」）。
