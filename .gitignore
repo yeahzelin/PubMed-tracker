@@ -1,0 +1,48 @@
+# ----- 本项目专属：排除非核心 / 临时 / 备份内容 -----
+
+# 期刊分区表 ETL 产物（已独立发布到 yeahzelin/journal-rank-data 仓库，不进本仓库）
+journal-data-out/
+
+# 临时探针 / 测试数据
+_tmp_probe/
+
+# 本地快照 / 备份（整目录复制的回滚副本）
+src.bak.*/
+*.backup/
+*.backup-*/
+
+# ----- 通用忽略 -----
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node（本工具零依赖，但防御性保留）
+node_modules/
+
+# 操作系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 本地环境变量 / 密钥
+.env
+.env.local
+
+# 开发期 harness / 内部脚本（非运行时必需，属核心工作台以外的工具）
+_aiharness.js
+_i18n_gen.py
+_i18n_wrap.py
+
+# 独立的牙科亚专科配置服务（Flask，单独部署，不在本仓库）
+_ref_skill/
+
+# 隔离的发布 worktree（journal-rank-data 仓库用，非本仓库）
+.git-publish/
+
+# WorkBuddy 本地记忆 / 配置（不进公开仓库）
+.workbuddy/

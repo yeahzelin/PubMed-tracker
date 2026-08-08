@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+title: "PubMed-tracker: a zero-dependency single-file workbench for daily multi-domain PubMed literature tracking"
+abstract: >-
+  A pure front-end, zero-dependency single-file web tool that fetches newly
+  published PubMed articles for user-defined search queries, scores their
+  relevance with local rules and an optional AI assessment, and shows journal
+  quartile / impact-factor references. All data stays in the user's browser.
+type: software
+authors:
+  - name: "yeahzelin"
+    email: "yeahzelin@gmail.com"
+    website: "https://github.com/yeahzelin"
+version: "1.0.0"
+date-released: "2026-08-07"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/yeahzelin/PubMed-tracker"
+url: "https://github.com/yeahzelin/PubMed-tracker"
+keywords:
+  - pubmed
+  - literature-tracking
+  - literature-screening
+  - evidence-surveillance
+  - bibliometrics
+  - journal-impact-factor
+  - single-file-app
+  - offline-first
