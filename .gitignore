@@ -29,6 +29,9 @@ desktop.ini
 .vscode/
 .idea/
 
+# 本地服务器运行日志（后台启动器输出，不进仓库）
+server.log
+
 # 本地环境变量 / 密钥
 .env
 .env.local

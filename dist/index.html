@@ -91,6 +91,9 @@ a:hover{text-decoration:underline}
 .brand .sub{font-size:12px;color:var(--ink3);white-space:nowrap}
 
 .ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.date-row{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.actions{display:flex;align-items:center;gap:8px}
+#quickRange{width:auto;min-width:104px}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -377,6 +380,23 @@ input[type=number]{width:76px}
 .loadmore{display:flex;justify-content:center;padding:14px 0 2px}
 .batchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2);padding:8px 11px;background:#f7f8fa;border-radius:var(--r-sm);margin-bottom:10px}
 .batchbar .spacer{flex:1}
+/* 「全部已读」展开菜单 */
+.readmenu-wrap{display:inline-flex}
+.readmenu-btn{display:inline-flex;align-items:center;gap:4px}
+.readmenu-btn svg:last-child{margin-left:1px;opacity:.7}
+.popmenu{
+  position:fixed;z-index:1200;min-width:210px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);
+  box-shadow:0 8px 24px rgba(15,23,42,.16);padding:6px;
+  font-size:13.5px;
+}
+.popitem{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 10px;border:none;background:transparent;border-radius:7px;
+  color:var(--ink);text-align:left;cursor:pointer;font-size:13.5px;
+}
+.popitem:hover{background:#eef2f8}
+.popitem svg{flex:0 0 auto;color:var(--accent)}
 .hl{background:#fff3ba;border-radius:2px;padding:0 1px}
 .foot{text-align:center;padding:22px 12px 30px;font-size:12px;color:var(--ink3);line-height:1.7}
 .foot-legal{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:3px;font-size:11.5px}
@@ -402,17 +422,24 @@ input[type=number]{width:76px}
 
 /* ---------- mobile ---------- */
 @media (max-width:768px){
-  body{font-size:15px}
+  body{font-size:14px}
   .wrap{padding:0 11px}
-  .topbar-in{padding:9px 0;gap:9px}
-  .brand h1{font-size:16px}
+  .topbar-in{flex-direction:column;align-items:stretch;gap:8px;padding:8px 0}
+  .brand{margin-right:0}
+  .brand h1{font-size:15.5px;white-space:normal;line-height:1.25}
   .brand .sub{display:none}
-  .ctrls{width:100%;gap:7px}
-  .ctrls .field{flex:1;min-width:0}
+  .ctrls{width:100%;flex-direction:column;align-items:stretch;gap:8px}
+  .date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;min-width:0}
+  .ctrls .field{flex:none;width:100%;min-width:0}
   .ctrls .field label{display:none}
   .ctrls input[type=date]{width:100%;min-width:0}
-  .btn{min-height:44px}
+  #quickRange{width:100%;min-width:0}
+  .actions{flex-wrap:wrap;gap:8px}
+  .actions #btnUpdCur,.actions #btnUpdAll,.actions #btnLang{flex:1 1 30%;min-width:0}
+  .actions #btnSettings{flex:0 0 auto;margin-left:auto}
+  .btn{min-height:42px;font-size:13.5px}
   .btn-sm{min-height:36px}
+  .popitem{min-height:42px;font-size:14px}
   .btn-icon{min-width:44px}
   .grow-m{flex:1 1 100%}
   .stats{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -432,6 +459,20 @@ input[type=number]{width:76px}
   .mask{padding:10px 8px}
   .modal-h,.modal-f{border-radius:0}
   .tag.jr{max-width:200px}
+  .today-head h2{font-size:14px}
+  .dash-head h2{font-size:15px}
+  .stat .n{font-size:19px}
+  .stat .l{font-size:11.5px}
+  .tab{font-size:13px;min-height:42px;padding:0 12px}
+  .chip{font-size:12.5px;min-height:30px;padding:0 10px}
+  .tag{font-size:11.5px}
+  .art-title{font-size:14.5px}
+  .art-authors{font-size:12.5px}
+  .art-aff{font-size:12px}
+  .art-tldr{font-size:13.5px}
+  .filters{font-size:13px}
+  .databar .st{font-size:12px}
+  body{overflow-x:hidden}
 }
 @media print{
   .topbar,.filters,.art-acts,.today,.tabs,.foot{display:none}
@@ -459,15 +500,17 @@ input[type=number]{width:76px}
         </div>
       </div>
       <div class="ctrls">
-        <div class="field">
-          <label for="dFrom" data-i18n="lbl_from">起</label>
-          <input type="date" id="dFrom" aria-label="起始日期">
+        <div class="date-row">
+          <div class="field">
+            <label for="dFrom" data-i18n="lbl_from">起</label>
+            <input type="date" id="dFrom" aria-label="起始日期">
+          </div>
+          <div class="field">
+            <label for="dTo" data-i18n="lbl_to">止</label>
+            <input type="date" id="dTo" aria-label="截止日期">
+          </div>
         </div>
-        <div class="field">
-          <label for="dTo" data-i18n="lbl_to">止</label>
-          <input type="date" id="dTo" aria-label="截止日期">
-        </div>
-        <select id="quickRange" aria-label="快捷时间范围" style="width:auto;min-width:104px">
+        <select id="quickRange" aria-label="快捷时间范围">
           <option value="1" data-i18n="r_1">过去 1 天</option>
           <option value="3" data-i18n="r_3">过去 3 天</option>
           <option value="7" data-i18n="r_7">过去 7 天</option>
@@ -476,15 +519,17 @@ input[type=number]{width:76px}
           <option value="365" data-i18n="r_365">过去 1 年</option>
           <option value="custom" data-i18n="custom">自定义</option>
         </select>
-      <button class="btn btn-pri" id="btnUpdCur">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-        <span id="btnUpdCurTxt" data-i18n="btn_update_cur">更新本页</span>
-      </button>
-      <button class="btn" id="btnUpdAll" data-i18n="btn_update_all">更新全部</button>
-      <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言">中 / EN</button>
-      <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
+        <div class="actions">
+          <button class="btn btn-pri" id="btnUpdCur">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            <span id="btnUpdCurTxt" data-i18n="btn_update_cur">更新本页</span>
+          </button>
+          <button class="btn" id="btnUpdAll" data-i18n="btn_update_all">更新全部</button>
+          <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言">中 / EN</button>
+          <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
     </div>
     <div class="prog hide" id="prog" style="width:100%"><i id="progBar"></i></div>
   </div>
@@ -533,7 +578,7 @@ input[type=number]{width:76px}
       <button type="button" class="linklike" id="btnAbout" data-i18n="footer_about">关于与许可</button>
     </span>
   </p>
-  <span id="buildStamp" hidden>2026-08-08 09:43</span>
+  <span id="buildStamp" hidden>2026-08-10 14:29</span>
 </main>
 
 <div id="modalSlot"></div>
@@ -921,7 +966,8 @@ var ICONS = {
   book: 'M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v13M6.5 17H20v3.5a.5.5 0 0 1-.5.5H6.5A2.5 2.5 0 0 1 4 18.5',
   spark: 'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',
   alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
-  globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3.6 9h16.8M3.6 15h16.8M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18'
+  globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3.6 9h16.8M3.6 15h16.8M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18',
+  caret: 'M6 9l6 6 6-6'
 };
 
 function icon(name, size, stroke) {
@@ -1081,6 +1127,9 @@ var I18N = {
   "全部": "All",
   "全部已缓存": "All cached",
   "全部标为已读": "Mark all as read",
+  "全部已读": "Mark all read",
+  "全部已读本页": "Mark this page read",
+  "全部已读所有记录": "Mark all records read",
   "关键词": "Keywords",
   "关键词热度（点击可筛选）": "Keyword heat (click to filter)",
   "关键词筛选": "Keyword filter",
@@ -4595,7 +4644,7 @@ var AI = {
     if (!total) return Promise.resolve({ done: 0, failed: 0 });
 
     var idx = 0, done = 0, failed = 0;
-    var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+    var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
 
     function worker() {
       if (idx >= list.length) return Promise.resolve();
@@ -4931,7 +4980,7 @@ var UI = {
       var t = Settings.task(tid);
       // 关闭相关性判定时，默认按时间从近到远罗列
       var def = (t && t.scoring === false) ? 'date' : (Settings.get().ui.sortBy || 'score');
-      UI.filters[tid] = { level: 'all', q: 'all', unread: false, kw: '', sort: def, limit: 50 };
+      UI.filters[tid] = { level: 'all', q: 'all', unread: false, starred: false, kw: '', sort: def, limit: 50 };
     }
     return UI.filters[tid];
   }
@@ -4977,19 +5026,30 @@ function switchTab(tid) {
   Settings.get().activeTaskId = tid;
   Settings.save();
   renderTabs();
-  renderPanel();
+  renderPanel(false);
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
 }
 
 /* ------------------------------ 面板 ------------------------------ */
 
-function renderPanel() {
+function renderPanel(preserveScroll) {
+  if (preserveScroll === undefined) preserveScroll = true;
   var panel = document.getElementById('panel');
   var tid = Settings.get().activeTaskId;
   var task = Settings.task(tid);
+  var prevY = (typeof window !== 'undefined') ? window.scrollY : 0;
+
+  // 重建面板会清空 #panel，浏览器在内容变矮时把 window.scrollY 夹到 0。
+  // 这里在重建后恢复滚动位置，避免点击筛选/标记类按钮时页面跳回最顶。
+  function paint(kids) {
+    mount(panel, kids);
+    if (preserveScroll && typeof window !== 'undefined') {
+      try { window.scrollTo(0, prevY); } catch (e) {}
+    }
+  }
 
   if (!task) {
-    mount(panel, emptyState(
+    paint(emptyState(
       i18n('还没有可用的检索领域'),
       i18n('每个「检索任务」= 一个领域标签页。设置里新建一个，填上领域主题和 PubMed 检索式即可。'),
       i18n('新建检索任务'), function () { openSettings('tasks'); }
@@ -5001,7 +5061,7 @@ function renderPanel() {
   var f = UI.filter(tid);
 
   if (!arts.length) {
-    mount(panel, [
+    paint([
       dashHead(task, null),
       emptyState(
         i18n('这个时间窗内还没有数据'),
@@ -5017,7 +5077,7 @@ function renderPanel() {
 
   var shown = applyFilter(arts, f);
 
-  mount(panel, [
+  paint([
     dashHead(task, st),
     statCards(st, task),
     chartGrid(st, tid),
@@ -5166,6 +5226,7 @@ function filterBar(task, st, shownN) {
       scoring ? chip(i18n('中+高 ') + (st.high + st.mid), f.level === 'midup', function () { f.level = 'midup'; f.limit = 50; }) : null,
       chip(i18n('仅 Q1'), f.q === 'Q1', function () { f.q = f.q === 'Q1' ? 'all' : 'Q1'; f.limit = 50; }),
       chip(i18n('仅未读'), f.unread, function () { f.unread = !f.unread; f.limit = 50; }),
+      chip(i18n('已收藏'), f.starred, function () { f.starred = !f.starred; f.limit = 50; }),
       el('select', {
         'aria-label': i18n('排序方式'), style: { width: 'auto', minWidth: '116px' },
         onchange: function (e) {
@@ -5178,6 +5239,20 @@ function filterBar(task, st, shownN) {
         scoring ? optEl('score', i18n('按相关性'), f.sort) : null,
         optEl('date', i18n('按日期'), f.sort),
         optEl('journal', i18n('按影响因子'), f.sort)
+      ]),
+      el('div.readmenu-wrap', null, [
+        el('button.btn.btn-sm.readmenu-btn', {
+          type: 'button', title: i18n('批量标记已读'),
+          onclick: function (e) {
+            e.stopPropagation();
+            if (document.getElementById('readMenu')) closeReadMenu();
+            else openReadMenu(this, tid);
+          }
+        }, [
+          icon('check', 13),
+          el('span', { text: i18n('全部已读') }),
+          icon('caret', 12)
+        ])
       ]),
       el('button.btn.btn-sm', {
         type: 'button', title: i18n('导出当前筛选结果为 CSV'),
@@ -5204,7 +5279,7 @@ function filterBar(task, st, shownN) {
       el('button.btn.btn-sm.btn-ghost', {
         type: 'button',
         onclick: function () {
-          UI.filters[tid] = { level: 'all', q: 'all', unread: false, kw: '', sort: f.sort, limit: 50 };
+          UI.filters[tid] = { level: 'all', q: 'all', unread: false, starred: false, kw: '', sort: f.sort, limit: 50 };
           renderPanel();
         }
       }, [icon('x', 13), el('span', { text: i18n('清除筛选') })]),
@@ -5273,6 +5348,7 @@ function applyFilter(arts, f) {
   else if (f.level === 'midup') out = out.filter(function (a) { return a.score && (a.score.level === 'high' || a.score.level === 'mid'); });
   if (f.q !== 'all') out = out.filter(function (a) { return a.jr && a.jr.q === f.q; });
   if (f.unread) out = out.filter(function (a) { return !a.read; });
+  if (f.starred) out = out.filter(function (a) { return !!a.starred; });
   if (f.kw) {
     var k = f.kw.toLowerCase().trim();
     out = out.filter(function (a) {
@@ -5599,23 +5675,79 @@ function toggleRead(a, card, btn) {
   refreshTodo();
 }
 
-function markAllRead(tid) {
-  var arts = UI.arts[tid] || [];
-  var f = UI.filter(tid);
-  var shown = applyFilter(arts, f);
+function markAllRead(tid, scope) {
+  scope = scope || 'page';
+  var targets;
+  if (scope === 'all') {
+    // 所有记录：跨全部任务（不只当前筛选/分页）
+    targets = [];
+    for (var k in UI.arts) {
+      if (!Object.prototype.hasOwnProperty.call(UI.arts, k)) continue;
+      targets = targets.concat(UI.arts[k]);
+    }
+  } else {
+    // 本页：当前任务筛选后的结果（与批量栏「全部标为已读」一致）
+    targets = applyFilter(UI.arts[tid] || [], UI.filter(tid));
+  }
   var n = 0;
-  var chain = Promise.resolve();
-  shown.forEach(function (a) {
+  var patched = [];
+  targets.forEach(function (a) {
     if (a.read) return;
     a.read = true; n++;
-    chain = chain.then(function () { return Store.patch(a.key, { read: true }); });
+    patched.push(a);
   });
-  chain.then(function () {
-    toast('已标记 ' + n + i18n(' 篇为已读'), 'ok');
-    UI.stats[tid] = null;
+  if (!patched.length) {
+    toast(i18n('没有需要标记的未读文献'), 'ok');
+    return;
+  }
+  Store.putMany(patched).then(function () {
+    toast(i18n('已标记 ') + n + i18n(' 篇为已读'), 'ok');
+    for (var k in UI.stats) { if (Object.prototype.hasOwnProperty.call(UI.stats, k)) UI.stats[k] = null; }
     renderPanel();
     refreshTodo();
+  }, function (err) {
+    toast(i18n('标记失败：') + (err && err.message ? err.message : err), 'err');
   });
+}
+
+/** 「全部已读」展开菜单：本页 / 所有记录 */
+function openReadMenu(btn, tid) {
+  closeReadMenu();
+  var items = [
+    { scope: 'page', icon: 'check', label: i18n('全部已读本页') },
+    { scope: 'all', icon: 'check', label: i18n('全部已读所有记录') }
+  ];
+  var menu = el('div.popmenu#readMenu', { role: 'menu' }, items.map(function (it) {
+    return el('button.popitem', {
+      type: 'button', role: 'menuitem',
+      onclick: function (e) {
+        e.stopPropagation();
+        closeReadMenu();
+        markAllRead(tid, it.scope);
+      }
+    }, [icon(it.icon, 13), el('span', { text: it.label })]);
+  }));
+  document.body.appendChild(menu);
+  var r = btn.getBoundingClientRect();
+  var mw = menu.offsetWidth;
+  var left = r.left;
+  if (left + mw > window.innerWidth - 8) left = Math.max(8, window.innerWidth - mw - 8);
+  menu.style.top = (r.bottom + 6) + 'px';
+  menu.style.left = left + 'px';
+  // 点击别处 / Esc 关闭
+  setTimeout(function () {
+    document.addEventListener('click', closeReadMenu, true);
+    document.addEventListener('keydown', readMenuEsc, true);
+  }, 0);
+}
+
+function readMenuEsc(e) { if (e.key === 'Escape') closeReadMenu(); }
+
+function closeReadMenu() {
+  var m = document.getElementById('readMenu');
+  if (m) m.parentNode.removeChild(m);
+  document.removeEventListener('click', closeReadMenu, true);
+  document.removeEventListener('keydown', readMenuEsc, true);
 }
 
 function copyCitation(a) {
@@ -6256,7 +6388,7 @@ function paneAi() {
   ]);
   var ep = el('input', { type: 'text', value: c.endpoint || '' });
   var key = el('input', { type: 'password', value: c.apiKey || '', placeholder: i18n('sk-… 或 HKU 网关 key') });
-  var conc = el('input', { type: 'number', value: String(c.concurrency || 3), min: '1', max: '8' });
+  var conc = el('input', { type: 'number', value: String(c.concurrency || 3), min: '1', max: '30' });
   var maxN = el('input', { type: 'number', value: String(c.maxPerRun || 60), min: '5', max: '300' });
   var blend = el('input', { type: 'number', value: String(Math.round((c.blend === undefined ? 0.5 : c.blend) * 100)), min: '0', max: '100' });
   var judgeThr = el('input', { type: 'number', value: String(c.judgeThreshold || 30), min: '1', max: '9999' });
@@ -6423,7 +6555,7 @@ function paneAi() {
           c.endpoint = epVal;
           c.apiKey = key.value.trim();
           c.model = modelInput.value.trim();
-          c.concurrency = clamp(parseInt(conc.value, 10) || 3, 1, 8);
+          c.concurrency = clamp(parseInt(conc.value, 10) || 3, 1, 30);
           c.maxPerRun = clamp(parseInt(maxN.value, 10) || 60, 5, 300);
           c.blend = clamp((parseInt(blend.value, 10) || 0) / 100, 0, 1);
           c.judgeThreshold = clamp(parseInt(judgeThr.value, 10) || 30, 1, 9999);
@@ -7461,7 +7593,7 @@ function runAiJob(task, pending) {
   if (typeof updateAiJobBar === 'function') updateAiJobBar();
 
   var c = Settings.get().ai;
-  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
   var idx = 0;
 
   function worker() {
@@ -7538,7 +7670,7 @@ function translateBatch(task, arts) {
     return !!hasEn;
   });
   if (!list.length) return Promise.resolve();
-  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
   var idx = 0, failed = 0;
   function worker() {
     if (idx >= list.length) return Promise.resolve();

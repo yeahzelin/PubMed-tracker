@@ -43,6 +43,9 @@ a:hover{text-decoration:underline}
 .brand .sub{font-size:12px;color:var(--ink3);white-space:nowrap}
 
 .ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.date-row{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.actions{display:flex;align-items:center;gap:8px}
+#quickRange{width:auto;min-width:104px}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -329,6 +332,23 @@ input[type=number]{width:76px}
 .loadmore{display:flex;justify-content:center;padding:14px 0 2px}
 .batchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink2);padding:8px 11px;background:#f7f8fa;border-radius:var(--r-sm);margin-bottom:10px}
 .batchbar .spacer{flex:1}
+/* 「全部已读」展开菜单 */
+.readmenu-wrap{display:inline-flex}
+.readmenu-btn{display:inline-flex;align-items:center;gap:4px}
+.readmenu-btn svg:last-child{margin-left:1px;opacity:.7}
+.popmenu{
+  position:fixed;z-index:1200;min-width:210px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);
+  box-shadow:0 8px 24px rgba(15,23,42,.16);padding:6px;
+  font-size:13.5px;
+}
+.popitem{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 10px;border:none;background:transparent;border-radius:7px;
+  color:var(--ink);text-align:left;cursor:pointer;font-size:13.5px;
+}
+.popitem:hover{background:#eef2f8}
+.popitem svg{flex:0 0 auto;color:var(--accent)}
 .hl{background:#fff3ba;border-radius:2px;padding:0 1px}
 .foot{text-align:center;padding:22px 12px 30px;font-size:12px;color:var(--ink3);line-height:1.7}
 .foot-legal{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:3px;font-size:11.5px}
@@ -354,17 +374,24 @@ input[type=number]{width:76px}
 
 /* ---------- mobile ---------- */
 @media (max-width:768px){
-  body{font-size:15px}
+  body{font-size:14px}
   .wrap{padding:0 11px}
-  .topbar-in{padding:9px 0;gap:9px}
-  .brand h1{font-size:16px}
+  .topbar-in{flex-direction:column;align-items:stretch;gap:8px;padding:8px 0}
+  .brand{margin-right:0}
+  .brand h1{font-size:15.5px;white-space:normal;line-height:1.25}
   .brand .sub{display:none}
-  .ctrls{width:100%;gap:7px}
-  .ctrls .field{flex:1;min-width:0}
+  .ctrls{width:100%;flex-direction:column;align-items:stretch;gap:8px}
+  .date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;min-width:0}
+  .ctrls .field{flex:none;width:100%;min-width:0}
   .ctrls .field label{display:none}
   .ctrls input[type=date]{width:100%;min-width:0}
-  .btn{min-height:44px}
+  #quickRange{width:100%;min-width:0}
+  .actions{flex-wrap:wrap;gap:8px}
+  .actions #btnUpdCur,.actions #btnUpdAll,.actions #btnLang{flex:1 1 30%;min-width:0}
+  .actions #btnSettings{flex:0 0 auto;margin-left:auto}
+  .btn{min-height:42px;font-size:13.5px}
   .btn-sm{min-height:36px}
+  .popitem{min-height:42px;font-size:14px}
   .btn-icon{min-width:44px}
   .grow-m{flex:1 1 100%}
   .stats{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -384,6 +411,20 @@ input[type=number]{width:76px}
   .mask{padding:10px 8px}
   .modal-h,.modal-f{border-radius:0}
   .tag.jr{max-width:200px}
+  .today-head h2{font-size:14px}
+  .dash-head h2{font-size:15px}
+  .stat .n{font-size:19px}
+  .stat .l{font-size:11.5px}
+  .tab{font-size:13px;min-height:42px;padding:0 12px}
+  .chip{font-size:12.5px;min-height:30px;padding:0 10px}
+  .tag{font-size:11.5px}
+  .art-title{font-size:14.5px}
+  .art-authors{font-size:12.5px}
+  .art-aff{font-size:12px}
+  .art-tldr{font-size:13.5px}
+  .filters{font-size:13px}
+  .databar .st{font-size:12px}
+  body{overflow-x:hidden}
 }
 @media print{
   .topbar,.filters,.art-acts,.today,.tabs,.foot{display:none}

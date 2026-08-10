@@ -7,12 +7,6 @@ if not exist "dist\pubmed-workbench.html" (
   exit /b 1
 )
 
-REM Prefer WorkBuddy-managed Node, fall back to node in PATH
-set "NODE_EXE=node"
-if exist "%USERPROFILE%\.workbuddy\binaries\node\versions\22.22.2\node.exe" (
-  set "NODE_EXE=%USERPROFILE%\.workbuddy\binaries\node\versions\22.22.2\node.exe"
-)
-
 REM Fixed server port (single instance only)
 set "PORT=8766"
 
@@ -34,12 +28,23 @@ taskkill /PID %RUNNING_PID% /F >nul 2>&1
 timeout /t 1 >nul 2>&1
 
 :START_SERVER
-echo Starting local server on port %PORT%, your browser will open automatically...
-"%NODE_EXE%" serve.js
-if errorlevel 1 (
+echo Starting local server in the background on port %PORT%...
+cscript //nologo "%~dp0launch-server.vbs" >nul 2>&1
+timeout /t 2 >nul 2>&1
+
+REM Re-check that the server actually came up
+set "NEW_PID="
+for /f "tokens=5" %%i in ('netstat -ano ^| findstr /R ":%PORT% " ^| findstr "LISTENING"') do set "NEW_PID=%%i"
+if not defined NEW_PID (
   echo.
-  echo Failed to start: ensure Node.js is installed (https://nodejs.org), or use:
+  echo Failed to start the server. Check server.log for details, or use:
   echo   python -m http.server 8766
   echo then open http://localhost:8766/ in your browser
   pause
+  exit /b 1
 )
+
+echo Server is running in the background on http://localhost:%PORT%/
+echo Logs are written to server.log
+echo You can close this window; the server keeps running.
+exit /b 0

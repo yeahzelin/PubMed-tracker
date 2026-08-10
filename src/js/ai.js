@@ -272,7 +272,7 @@ var AI = {
     if (!total) return Promise.resolve({ done: 0, failed: 0 });
 
     var idx = 0, done = 0, failed = 0;
-    var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+    var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
 
     function worker() {
       if (idx >= list.length) return Promise.resolve();

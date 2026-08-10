@@ -49,6 +49,11 @@ python -m http.server 8766
 然后打开 <http://localhost:8766/>（Python 方式访问 <http://localhost:8766/pubmed-workbench.html>）。
 Windows 用户也可直接双击 `start.cmd`（自动 build + 启动）。
 
+> **Windows 一键启停（后台运行）**
+> - `start.cmd` / `start中文版.bat`：启动**固定端口 8766** 的本地服务器，并以**隐藏后台进程**方式运行——关掉启动窗口服务器仍继续运行；若 8766 已有服务会询问是否重启。运行日志写入 `server.log`。
+> - 停止：`stop.bat`（按端口 8766 找到进程并结束）。
+> - 端口固定为 8766，避免多开占用多个端口。
+
 **方式三：从源码构建**
 
 ```bash

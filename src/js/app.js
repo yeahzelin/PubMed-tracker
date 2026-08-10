@@ -369,7 +369,7 @@ function runAiJob(task, pending) {
   if (typeof updateAiJobBar === 'function') updateAiJobBar();
 
   var c = Settings.get().ai;
-  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
   var idx = 0;
 
   function worker() {
@@ -446,7 +446,7 @@ function translateBatch(task, arts) {
     return !!hasEn;
   });
   if (!list.length) return Promise.resolve();
-  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 8);
+  var conc = clamp(parseInt(c.concurrency, 10) || 3, 1, 30);
   var idx = 0, failed = 0;
   function worker() {
     if (idx >= list.length) return Promise.resolve();

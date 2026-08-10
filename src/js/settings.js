@@ -483,7 +483,7 @@ function paneAi() {
   ]);
   var ep = el('input', { type: 'text', value: c.endpoint || '' });
   var key = el('input', { type: 'password', value: c.apiKey || '', placeholder: i18n('sk-… 或 HKU 网关 key') });
-  var conc = el('input', { type: 'number', value: String(c.concurrency || 3), min: '1', max: '8' });
+  var conc = el('input', { type: 'number', value: String(c.concurrency || 3), min: '1', max: '30' });
   var maxN = el('input', { type: 'number', value: String(c.maxPerRun || 60), min: '5', max: '300' });
   var blend = el('input', { type: 'number', value: String(Math.round((c.blend === undefined ? 0.5 : c.blend) * 100)), min: '0', max: '100' });
   var judgeThr = el('input', { type: 'number', value: String(c.judgeThreshold || 30), min: '1', max: '9999' });
@@ -650,7 +650,7 @@ function paneAi() {
           c.endpoint = epVal;
           c.apiKey = key.value.trim();
           c.model = modelInput.value.trim();
-          c.concurrency = clamp(parseInt(conc.value, 10) || 3, 1, 8);
+          c.concurrency = clamp(parseInt(conc.value, 10) || 3, 1, 30);
           c.maxPerRun = clamp(parseInt(maxN.value, 10) || 60, 5, 300);
           c.blend = clamp((parseInt(blend.value, 10) || 0) / 100, 0, 1);
           c.judgeThreshold = clamp(parseInt(judgeThr.value, 10) || 30, 1, 9999);

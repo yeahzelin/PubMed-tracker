@@ -27,7 +27,7 @@ var UI = {
       var t = Settings.task(tid);
       // 关闭相关性判定时，默认按时间从近到远罗列
       var def = (t && t.scoring === false) ? 'date' : (Settings.get().ui.sortBy || 'score');
-      UI.filters[tid] = { level: 'all', q: 'all', unread: false, kw: '', sort: def, limit: 50 };
+      UI.filters[tid] = { level: 'all', q: 'all', unread: false, starred: false, kw: '', sort: def, limit: 50 };
     }
     return UI.filters[tid];
   }
@@ -73,19 +73,30 @@ function switchTab(tid) {
   Settings.get().activeTaskId = tid;
   Settings.save();
   renderTabs();
-  renderPanel();
+  renderPanel(false);
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
 }
 
 /* ------------------------------ 面板 ------------------------------ */
 
-function renderPanel() {
+function renderPanel(preserveScroll) {
+  if (preserveScroll === undefined) preserveScroll = true;
   var panel = document.getElementById('panel');
   var tid = Settings.get().activeTaskId;
   var task = Settings.task(tid);
+  var prevY = (typeof window !== 'undefined') ? window.scrollY : 0;
+
+  // 重建面板会清空 #panel，浏览器在内容变矮时把 window.scrollY 夹到 0。
+  // 这里在重建后恢复滚动位置，避免点击筛选/标记类按钮时页面跳回最顶。
+  function paint(kids) {
+    mount(panel, kids);
+    if (preserveScroll && typeof window !== 'undefined') {
+      try { window.scrollTo(0, prevY); } catch (e) {}
+    }
+  }
 
   if (!task) {
-    mount(panel, emptyState(
+    paint(emptyState(
       i18n('还没有可用的检索领域'),
       i18n('每个「检索任务」= 一个领域标签页。设置里新建一个，填上领域主题和 PubMed 检索式即可。'),
       i18n('新建检索任务'), function () { openSettings('tasks'); }
@@ -97,7 +108,7 @@ function renderPanel() {
   var f = UI.filter(tid);
 
   if (!arts.length) {
-    mount(panel, [
+    paint([
       dashHead(task, null),
       emptyState(
         i18n('这个时间窗内还没有数据'),
@@ -113,7 +124,7 @@ function renderPanel() {
 
   var shown = applyFilter(arts, f);
 
-  mount(panel, [
+  paint([
     dashHead(task, st),
     statCards(st, task),
     chartGrid(st, tid),
@@ -262,6 +273,7 @@ function filterBar(task, st, shownN) {
       scoring ? chip(i18n('中+高 ') + (st.high + st.mid), f.level === 'midup', function () { f.level = 'midup'; f.limit = 50; }) : null,
       chip(i18n('仅 Q1'), f.q === 'Q1', function () { f.q = f.q === 'Q1' ? 'all' : 'Q1'; f.limit = 50; }),
       chip(i18n('仅未读'), f.unread, function () { f.unread = !f.unread; f.limit = 50; }),
+      chip(i18n('已收藏'), f.starred, function () { f.starred = !f.starred; f.limit = 50; }),
       el('select', {
         'aria-label': i18n('排序方式'), style: { width: 'auto', minWidth: '116px' },
         onchange: function (e) {
@@ -274,6 +286,20 @@ function filterBar(task, st, shownN) {
         scoring ? optEl('score', i18n('按相关性'), f.sort) : null,
         optEl('date', i18n('按日期'), f.sort),
         optEl('journal', i18n('按影响因子'), f.sort)
+      ]),
+      el('div.readmenu-wrap', null, [
+        el('button.btn.btn-sm.readmenu-btn', {
+          type: 'button', title: i18n('批量标记已读'),
+          onclick: function (e) {
+            e.stopPropagation();
+            if (document.getElementById('readMenu')) closeReadMenu();
+            else openReadMenu(this, tid);
+          }
+        }, [
+          icon('check', 13),
+          el('span', { text: i18n('全部已读') }),
+          icon('caret', 12)
+        ])
       ]),
       el('button.btn.btn-sm', {
         type: 'button', title: i18n('导出当前筛选结果为 CSV'),
@@ -300,7 +326,7 @@ function filterBar(task, st, shownN) {
       el('button.btn.btn-sm.btn-ghost', {
         type: 'button',
         onclick: function () {
-          UI.filters[tid] = { level: 'all', q: 'all', unread: false, kw: '', sort: f.sort, limit: 50 };
+          UI.filters[tid] = { level: 'all', q: 'all', unread: false, starred: false, kw: '', sort: f.sort, limit: 50 };
           renderPanel();
         }
       }, [icon('x', 13), el('span', { text: i18n('清除筛选') })]),
@@ -369,6 +395,7 @@ function applyFilter(arts, f) {
   else if (f.level === 'midup') out = out.filter(function (a) { return a.score && (a.score.level === 'high' || a.score.level === 'mid'); });
   if (f.q !== 'all') out = out.filter(function (a) { return a.jr && a.jr.q === f.q; });
   if (f.unread) out = out.filter(function (a) { return !a.read; });
+  if (f.starred) out = out.filter(function (a) { return !!a.starred; });
   if (f.kw) {
     var k = f.kw.toLowerCase().trim();
     out = out.filter(function (a) {
@@ -695,23 +722,79 @@ function toggleRead(a, card, btn) {
   refreshTodo();
 }
 
-function markAllRead(tid) {
-  var arts = UI.arts[tid] || [];
-  var f = UI.filter(tid);
-  var shown = applyFilter(arts, f);
+function markAllRead(tid, scope) {
+  scope = scope || 'page';
+  var targets;
+  if (scope === 'all') {
+    // 所有记录：跨全部任务（不只当前筛选/分页）
+    targets = [];
+    for (var k in UI.arts) {
+      if (!Object.prototype.hasOwnProperty.call(UI.arts, k)) continue;
+      targets = targets.concat(UI.arts[k]);
+    }
+  } else {
+    // 本页：当前任务筛选后的结果（与批量栏「全部标为已读」一致）
+    targets = applyFilter(UI.arts[tid] || [], UI.filter(tid));
+  }
   var n = 0;
-  var chain = Promise.resolve();
-  shown.forEach(function (a) {
+  var patched = [];
+  targets.forEach(function (a) {
     if (a.read) return;
     a.read = true; n++;
-    chain = chain.then(function () { return Store.patch(a.key, { read: true }); });
+    patched.push(a);
   });
-  chain.then(function () {
-    toast('已标记 ' + n + i18n(' 篇为已读'), 'ok');
-    UI.stats[tid] = null;
+  if (!patched.length) {
+    toast(i18n('没有需要标记的未读文献'), 'ok');
+    return;
+  }
+  Store.putMany(patched).then(function () {
+    toast(i18n('已标记 ') + n + i18n(' 篇为已读'), 'ok');
+    for (var k in UI.stats) { if (Object.prototype.hasOwnProperty.call(UI.stats, k)) UI.stats[k] = null; }
     renderPanel();
     refreshTodo();
+  }, function (err) {
+    toast(i18n('标记失败：') + (err && err.message ? err.message : err), 'err');
   });
+}
+
+/** 「全部已读」展开菜单：本页 / 所有记录 */
+function openReadMenu(btn, tid) {
+  closeReadMenu();
+  var items = [
+    { scope: 'page', icon: 'check', label: i18n('全部已读本页') },
+    { scope: 'all', icon: 'check', label: i18n('全部已读所有记录') }
+  ];
+  var menu = el('div.popmenu#readMenu', { role: 'menu' }, items.map(function (it) {
+    return el('button.popitem', {
+      type: 'button', role: 'menuitem',
+      onclick: function (e) {
+        e.stopPropagation();
+        closeReadMenu();
+        markAllRead(tid, it.scope);
+      }
+    }, [icon(it.icon, 13), el('span', { text: it.label })]);
+  }));
+  document.body.appendChild(menu);
+  var r = btn.getBoundingClientRect();
+  var mw = menu.offsetWidth;
+  var left = r.left;
+  if (left + mw > window.innerWidth - 8) left = Math.max(8, window.innerWidth - mw - 8);
+  menu.style.top = (r.bottom + 6) + 'px';
+  menu.style.left = left + 'px';
+  // 点击别处 / Esc 关闭
+  setTimeout(function () {
+    document.addEventListener('click', closeReadMenu, true);
+    document.addEventListener('keydown', readMenuEsc, true);
+  }, 0);
+}
+
+function readMenuEsc(e) { if (e.key === 'Escape') closeReadMenu(); }
+
+function closeReadMenu() {
+  var m = document.getElementById('readMenu');
+  if (m) m.parentNode.removeChild(m);
+  document.removeEventListener('click', closeReadMenu, true);
+  document.removeEventListener('keydown', readMenuEsc, true);
 }
 
 function copyCitation(a) {

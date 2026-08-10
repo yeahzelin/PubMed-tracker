@@ -67,15 +67,17 @@
         </div>
       </div>
       <div class="ctrls">
-        <div class="field">
-          <label for="dFrom" data-i18n="lbl_from">起</label>
-          <input type="date" id="dFrom" aria-label="起始日期">
+        <div class="date-row">
+          <div class="field">
+            <label for="dFrom" data-i18n="lbl_from">起</label>
+            <input type="date" id="dFrom" aria-label="起始日期">
+          </div>
+          <div class="field">
+            <label for="dTo" data-i18n="lbl_to">止</label>
+            <input type="date" id="dTo" aria-label="截止日期">
+          </div>
         </div>
-        <div class="field">
-          <label for="dTo" data-i18n="lbl_to">止</label>
-          <input type="date" id="dTo" aria-label="截止日期">
-        </div>
-        <select id="quickRange" aria-label="快捷时间范围" style="width:auto;min-width:104px">
+        <select id="quickRange" aria-label="快捷时间范围">
           <option value="1" data-i18n="r_1">过去 1 天</option>
           <option value="3" data-i18n="r_3">过去 3 天</option>
           <option value="7" data-i18n="r_7">过去 7 天</option>
@@ -84,15 +86,17 @@
           <option value="365" data-i18n="r_365">过去 1 年</option>
           <option value="custom" data-i18n="custom">自定义</option>
         </select>
-      <button class="btn btn-pri" id="btnUpdCur">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-        <span id="btnUpdCurTxt" data-i18n="btn_update_cur">更新本页</span>
-      </button>
-      <button class="btn" id="btnUpdAll" data-i18n="btn_update_all">更新全部</button>
-      <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言">中 / EN</button>
-      <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
+        <div class="actions">
+          <button class="btn btn-pri" id="btnUpdCur">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            <span id="btnUpdCurTxt" data-i18n="btn_update_cur">更新本页</span>
+          </button>
+          <button class="btn" id="btnUpdAll" data-i18n="btn_update_all">更新全部</button>
+          <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言">中 / EN</button>
+          <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
     </div>
     <div class="prog hide" id="prog" style="width:100%"><i id="progBar"></i></div>
   </div>
