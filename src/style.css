@@ -96,6 +96,10 @@ input[type=number]{width:76px}
 .today-head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .today-head .dot.stale{background:var(--danger)}
 .today-head .meta{margin-left:auto;font-size:12px;color:var(--ink3)}
+.today-toggle .caret{transition:transform .18s ease}
+.today.collapsed .today-toggle .caret{transform:rotate(-90deg)}
+.today.collapsed .today-items{display:none}
+.today-head #btnIgnoreAll{margin-left:6px}
 .today-items{display:flex;flex-direction:column;gap:7px}
 .tdi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);background:#f7f8fa;font-size:14px}
 .tdi.urgent{background:var(--danger-soft)}

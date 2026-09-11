@@ -15,7 +15,7 @@
 
 var APP_META = {
   name: 'PubMed-tracker',
-  version: '1.0.0',
+  version: '1.1.0',
   author: 'yeahzelin',
   email: 'yeahzelin@gmail.com',
   year: '2026',

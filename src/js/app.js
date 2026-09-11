@@ -531,6 +531,24 @@ function bindUI() {
     applyLang(Settings.get().lang === 'en' ? 'zh' : 'en');
   });
 
+  // 「今天要处理」折叠 / 展开（持久化）
+  var bTodayToggle = document.getElementById('btnTodayToggle');
+  if (bTodayToggle) bTodayToggle.addEventListener('click', function () {
+    var ui = Settings.get().ui;
+    ui.todayCollapsed = !ui.todayCollapsed;
+    Settings.save();
+    applyTodayCollapse();
+  });
+
+  // 一键忽略全部未处理文献（不打已读、不删除）
+  var bIgnoreAll = document.getElementById('btnIgnoreAll');
+  if (bIgnoreAll) bIgnoreAll.addEventListener('click', function () {
+    ignoreAllTodo(UI.todoItems || []);
+  });
+
+  // 启动即应用「今天要处理」折叠状态
+  applyTodayCollapse();
+
   var bExp = document.getElementById('btnExport');
   if (bExp) bExp.addEventListener('click', function () {
     exportBackup().then(function (n) { toast('已导出 ' + n + i18n(' 条记录'), 'ok'); });

@@ -109,6 +109,10 @@
       <span class="dot" id="todayDot"></span>
       <h2 data-i18n="today_h2">今天要处理</h2>
       <span class="meta" id="todayMeta"></span>
+      <button class="btn btn-sm btn-ghost" id="btnIgnoreAll" data-i18n="btn_ignore_all" data-i18n-title="btn_ignore_all_title" title="忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）" disabled>忽略全部未处理</button>
+      <button class="btn btn-icon btn-ghost today-toggle" id="btnTodayToggle" data-i18n-title="today_toggle_title" title="折叠 / 展开" aria-label="折叠 / 展开" aria-expanded="true">
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
     </div>
     <div class="today-items" id="todayItems"></div>
   </section>

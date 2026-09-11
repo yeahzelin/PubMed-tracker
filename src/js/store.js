@@ -96,7 +96,8 @@ function defaultSettings() {
       sortBy: 'score',           // score | date | journal
       hideLow: false,
       pageSize: 50,
-      backupNagAt: 0
+      backupNagAt: 0,
+      todayCollapsed: false      // 「今天要处理」区块是否折叠
     },
     journalOverrides: null,      // 用户导入的期刊表（覆盖内置）
     activeDomains: null,         // 加载哪些领域的期刊：null = 全部；数组 = 仅列出的领域

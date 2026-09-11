@@ -255,7 +255,7 @@ function computeTodo(allByTask) {
     var arts = allByTask[tid] || [];
     for (var i = 0; i < arts.length; i++) {
       var a = arts[i];
-      if (a.read) continue;
+      if (a.read || a.ignored) continue;
       var sc = a.score || {};
       var seen = a.firstSeen || a.savedAt || 0;
       var overdue = seen && seen < backlogCut && (sc.level === 'high' || sc.level === 'mid');

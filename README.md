@@ -11,6 +11,8 @@
 
 **作者** [yeahzelin](https://github.com/yeahzelin) · **许可** GPL-3.0-or-later · **版权** Copyright (C) 2026 yeahzelin
 
+> 📌 版本号含义与升级规则见 [CHANGELOG.md](./CHANGELOG.md)（开发者备忘，**不展示**在软件「关于」页等用户端界面）。
+
 ---
 
 ## ✨ 特性

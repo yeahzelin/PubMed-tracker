@@ -828,13 +828,52 @@ function fallbackCopy(txt) {
 
 /* ------------------------------ 今天要处理 ------------------------------ */
 
+// 应用「今天要处理」区块的折叠状态（持久化在 Settings.ui.todayCollapsed）
+function applyTodayCollapse() {
+  var box = document.getElementById('todayBox');
+  var btn = document.getElementById('btnTodayToggle');
+  if (!box) return;
+  var collapsed = !!(Settings.get().ui && Settings.get().ui.todayCollapsed);
+  box.classList.toggle('collapsed', collapsed);
+  if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+}
+
+// 一键忽略全部未处理文献：给每篇打 ignored 标记（从待处理面板移除），但不标为已读、不删除
+function ignoreAllTodo(items) {
+  if (!items || !items.length) { toast(i18n('没有可忽略的条目'), 'ok'); return; }
+  var patched = [];
+  items.forEach(function (it) {
+    var a = it.art;
+    if (a.ignored) return;
+    a.ignored = true;
+    patched.push(a);
+  });
+  if (!patched.length) { toast(i18n('没有可忽略的条目'), 'ok'); return; }
+  var n = patched.length;
+  Store.putMany(patched).then(function () {
+    toast(i18n('已忽略 ') + n + i18n(' 条未处理文献'), 'ok');
+    for (var k in UI.stats) { if (Object.prototype.hasOwnProperty.call(UI.stats, k)) UI.stats[k] = null; }
+    refreshTodo();
+    renderPanel();
+  }, function (err) {
+    toast(i18n('忽略失败：') + (err && err.message ? err.message : err), 'err');
+  });
+}
+
 function renderToday(items, meta) {
   var box = document.getElementById('todayItems');
   var metaEl = document.getElementById('todayMeta');
   var dot = document.getElementById('todayDot');
 
+  // 记录当前全部待处理条目（供「忽略全部」使用），并应用折叠状态
+  UI.todoItems = items;
+  applyTodayCollapse();
+
   if (metaEl) metaEl.textContent = meta || '';
   if (dot) dot.classList.toggle('stale', items.some(function (i) { return i.overdue; }));
+
+  var bIgnore = document.getElementById('btnIgnoreAll');
+  if (bIgnore) bIgnore.disabled = !items.length;
 
   if (!items.length) {
     mount(box, el('div.today-empty', { text: i18n('没有待处理条目。所有高相关文献都已读完，干得漂亮。') }));

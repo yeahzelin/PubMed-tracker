@@ -144,6 +144,10 @@ input[type=number]{width:76px}
 .today-head .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .today-head .dot.stale{background:var(--danger)}
 .today-head .meta{margin-left:auto;font-size:12px;color:var(--ink3)}
+.today-toggle .caret{transition:transform .18s ease}
+.today.collapsed .today-toggle .caret{transform:rotate(-90deg)}
+.today.collapsed .today-items{display:none}
+.today-head #btnIgnoreAll{margin-left:6px}
 .today-items{display:flex;flex-direction:column;gap:7px}
 .tdi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);background:#f7f8fa;font-size:14px}
 .tdi.urgent{background:var(--danger-soft)}
@@ -542,6 +546,10 @@ input[type=number]{width:76px}
       <span class="dot" id="todayDot"></span>
       <h2 data-i18n="today_h2">今天要处理</h2>
       <span class="meta" id="todayMeta"></span>
+      <button class="btn btn-sm btn-ghost" id="btnIgnoreAll" data-i18n="btn_ignore_all" data-i18n-title="btn_ignore_all_title" title="忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）" disabled>忽略全部未处理</button>
+      <button class="btn btn-icon btn-ghost today-toggle" id="btnTodayToggle" data-i18n-title="today_toggle_title" title="折叠 / 展开" aria-label="折叠 / 展开" aria-expanded="true">
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
     </div>
     <div class="today-items" id="todayItems"></div>
   </section>
@@ -578,7 +586,7 @@ input[type=number]{width:76px}
       <button type="button" class="linklike" id="btnAbout" data-i18n="footer_about">关于与许可</button>
     </span>
   </p>
-  <span id="buildStamp" hidden>2026-08-10 14:29</span>
+  <span id="buildStamp" hidden>2026-09-11 21:00</span>
 </main>
 
 <div id="modalSlot"></div>
@@ -602,7 +610,7 @@ input[type=number]{width:76px}
 
 var APP_META = {
   name: 'PubMed-tracker',
-  version: '1.0.0',
+  version: '1.1.0',
   author: 'yeahzelin',
   email: 'yeahzelin@gmail.com',
   year: '2026',
@@ -1017,6 +1025,13 @@ var I18N = {
   " 条刊名索引。匹配严格走 ISSN 优先，不做模糊包含 —— ": " journal-name indexed titles. Matching strictly prefers ISSN, no fuzzy substring — ",
   " 条待处理": " pending",
   " 条待处理，去对应标签页查看。": " pending; open the relevant tab to see them.",
+  " 条未处理文献": " pending articles",
+  "已忽略 ": "Ignored ",
+  "没有可忽略的条目": "Nothing to dismiss",
+  "忽略失败：": "Dismiss failed: ",
+  "忽略全部未处理": "Ignore all pending",
+  "忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）": "Ignore all pending (removed from Today, kept in library)",
+  "折叠 / 展开": "Collapse / expand",
   " 条文献记录，": " article records, ",
   " 条期刊记录": " journal records",
   " 条记录": " records",
@@ -2589,7 +2604,8 @@ function defaultSettings() {
       sortBy: 'score',           // score | date | journal
       hideLow: false,
       pageSize: 50,
-      backupNagAt: 0
+      backupNagAt: 0,
+      todayCollapsed: false      // 「今天要处理」区块是否折叠
     },
     journalOverrides: null,      // 用户导入的期刊表（覆盖内置）
     activeDomains: null,         // 加载哪些领域的期刊：null = 全部；数组 = 仅列出的领域
@@ -4315,7 +4331,7 @@ function computeTodo(allByTask) {
     var arts = allByTask[tid] || [];
     for (var i = 0; i < arts.length; i++) {
       var a = arts[i];
-      if (a.read) continue;
+      if (a.read || a.ignored) continue;
       var sc = a.score || {};
       var seen = a.firstSeen || a.savedAt || 0;
       var overdue = seen && seen < backlogCut && (sc.level === 'high' || sc.level === 'mid');
@@ -5781,13 +5797,52 @@ function fallbackCopy(txt) {
 
 /* ------------------------------ 今天要处理 ------------------------------ */
 
+// 应用「今天要处理」区块的折叠状态（持久化在 Settings.ui.todayCollapsed）
+function applyTodayCollapse() {
+  var box = document.getElementById('todayBox');
+  var btn = document.getElementById('btnTodayToggle');
+  if (!box) return;
+  var collapsed = !!(Settings.get().ui && Settings.get().ui.todayCollapsed);
+  box.classList.toggle('collapsed', collapsed);
+  if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+}
+
+// 一键忽略全部未处理文献：给每篇打 ignored 标记（从待处理面板移除），但不标为已读、不删除
+function ignoreAllTodo(items) {
+  if (!items || !items.length) { toast(i18n('没有可忽略的条目'), 'ok'); return; }
+  var patched = [];
+  items.forEach(function (it) {
+    var a = it.art;
+    if (a.ignored) return;
+    a.ignored = true;
+    patched.push(a);
+  });
+  if (!patched.length) { toast(i18n('没有可忽略的条目'), 'ok'); return; }
+  var n = patched.length;
+  Store.putMany(patched).then(function () {
+    toast(i18n('已忽略 ') + n + i18n(' 条未处理文献'), 'ok');
+    for (var k in UI.stats) { if (Object.prototype.hasOwnProperty.call(UI.stats, k)) UI.stats[k] = null; }
+    refreshTodo();
+    renderPanel();
+  }, function (err) {
+    toast(i18n('忽略失败：') + (err && err.message ? err.message : err), 'err');
+  });
+}
+
 function renderToday(items, meta) {
   var box = document.getElementById('todayItems');
   var metaEl = document.getElementById('todayMeta');
   var dot = document.getElementById('todayDot');
 
+  // 记录当前全部待处理条目（供「忽略全部」使用），并应用折叠状态
+  UI.todoItems = items;
+  applyTodayCollapse();
+
   if (metaEl) metaEl.textContent = meta || '';
   if (dot) dot.classList.toggle('stale', items.some(function (i) { return i.overdue; }));
+
+  var bIgnore = document.getElementById('btnIgnoreAll');
+  if (bIgnore) bIgnore.disabled = !items.length;
 
   if (!items.length) {
     mount(box, el('div.today-empty', { text: i18n('没有待处理条目。所有高相关文献都已读完，干得漂亮。') }));
@@ -7754,6 +7809,24 @@ function bindUI() {
   if (bLang) bLang.addEventListener('click', function () {
     applyLang(Settings.get().lang === 'en' ? 'zh' : 'en');
   });
+
+  // 「今天要处理」折叠 / 展开（持久化）
+  var bTodayToggle = document.getElementById('btnTodayToggle');
+  if (bTodayToggle) bTodayToggle.addEventListener('click', function () {
+    var ui = Settings.get().ui;
+    ui.todayCollapsed = !ui.todayCollapsed;
+    Settings.save();
+    applyTodayCollapse();
+  });
+
+  // 一键忽略全部未处理文献（不打已读、不删除）
+  var bIgnoreAll = document.getElementById('btnIgnoreAll');
+  if (bIgnoreAll) bIgnoreAll.addEventListener('click', function () {
+    ignoreAllTodo(UI.todoItems || []);
+  });
+
+  // 启动即应用「今天要处理」折叠状态
+  applyTodayCollapse();
 
   var bExp = document.getElementById('btnExport');
   if (bExp) bExp.addEventListener('click', function () {

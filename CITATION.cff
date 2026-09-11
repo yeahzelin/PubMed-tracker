@@ -11,8 +11,8 @@ authors:
   - name: "yeahzelin"
     email: "yeahzelin@gmail.com"
     website: "https://github.com/yeahzelin"
-version: "1.0.0"
-date-released: "2026-08-07"
+version: "1.1.0"
+date-released: "2026-09-11"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/yeahzelin/PubMed-tracker"
 url: "https://github.com/yeahzelin/PubMed-tracker"
