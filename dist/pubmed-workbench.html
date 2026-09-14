@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<html lang="zh-CN" data-page-node-id="0zNmerJFEa9EHUC6s3xSLJ">
+<head data-page-node-id="tlUqvTSMdB4MEjL9p8vazD">
+<meta charset="utf-8" data-page-node-id="3pEVskhgq3fBhPbIXZX3GX">
 <!--
   PubMed-tracker · PubMed 多领域文献追踪工作台
   PubMed-tracker · PubMed multi-domain literature tracker
@@ -35,16 +35,16 @@
   outdated, and do not constitute medical, clinical or academic advice.
   Always verify against the original publication and official sources.
 -->
-<meta name="author" content="yeahzelin">
-<meta name="description" content="Zero-dependency single-file web workbench that tracks daily new PubMed publications across multiple domains, scores relevance locally (optionally with AI), and keeps all data in your browser.">
-<meta name="license" content="GPL-3.0-or-later">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="文献追踪台">
+<meta name="author" content="yeahzelin" data-page-node-id="IajAMFjVSpw8SPzkqYoCh9">
+<meta name="description" content="Zero-dependency single-file web workbench that tracks daily new PubMed publications across multiple domains, scores relevance locally (optionally with AI), and keeps all data in your browser." data-page-node-id="bFsDoKvjDjCaeGsFPPeQvS">
+<meta name="license" content="GPL-3.0-or-later" data-page-node-id="TKZnOEcJUpeUAZJNvDHBHu">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" data-page-node-id="4qZkwMCejHz2a8E9JDHbIB">
+<meta name="color-scheme" content="light" data-page-node-id="64Yl6D1vzPhVxXTFzk2Gdv">
+<meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="GCRnsYL7BEHRaRdeAIRxu2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="ixvZHObVMP4qcFYjKHsO1R">
+<meta name="apple-mobile-web-app-title" content="文献追踪台" data-page-node-id="iqQBmHQR94AGh5nF3TUqFv">
 <title>PubMed 多领域文献追踪工作台</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232563eb'/><path d='M9 8.5h9.5a4.5 4.5 0 0 1 0 9H12v6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' data-page-node-id="8c8THQuxWhHajaaKJxqVgi"><rect width='32' height='32' rx='7' fill='%232563eb' data-page-node-id="eTPnp9vmhyKHjgUTST7gIF"/><path d='M9 8.5h9.5a4.5 4.5 0 0 1 0 9H12v6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' data-page-node-id="57a63G7rNUDe75UecyxS78"/></svg>">
 <style>
 /*
  * PubMed-tracker - PubMed multi-domain literature tracker
@@ -486,110 +486,110 @@ input[type=number]{width:76px}
 
 </style>
 </head>
-<body>
+<body data-page-node-id="y4wkjApy6AucKrnkkBSGED">
 
-<div class="toastwrap" id="toastwrap" aria-live="polite"></div>
+<div class="toastwrap" id="toastwrap" aria-live="polite" data-page-node-id="fw9GTS2sfVV5n6KNadvGk8"></div>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-      <div class="brand">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v13"/>
-          <path d="M6.5 17H20v3.5a.5.5 0 0 1-.5.5H6.5A2.5 2.5 0 0 1 4 18.5"/>
-          <path d="M8.5 7.5h7M8.5 11h4.5"/>
+<header class="topbar" data-page-node-id="VhvWJZ31qEHNUaXWHo20Vh">
+  <div class="wrap topbar-in" data-page-node-id="mFgBla8bKabvx8MCcAMdye">
+      <div class="brand" data-page-node-id="nMkXQqDI4QFzU4f0nv7j20">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="UtYCiq3weEBB69y92aUT4d">
+          <path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v13" data-page-node-id="npRRwzAhpRqsimZcEFnAGM"/>
+          <path d="M6.5 17H20v3.5a.5.5 0 0 1-.5.5H6.5A2.5 2.5 0 0 1 4 18.5" data-page-node-id="NEWVAC9hVv0SkIKTVnLBc8"/>
+          <path d="M8.5 7.5h7M8.5 11h4.5" data-page-node-id="6x2PvH2KdUOTeqEGUzRJsk"/>
         </svg>
-        <div>
-          <h1 data-i18n="app_h1">文献追踪工作台</h1>
-          <div class="sub" data-i18n="app_sub">PubMed 多领域每日新发表监测</div>
+        <div data-page-node-id="ONxCqnc1OEBgP9mlUbdKAS">
+          <h1 data-i18n="app_h1" data-page-node-id="6bMb0xOIqptr16WvslNNSL">文献追踪工作台</h1>
+          <div class="sub" data-i18n="app_sub" data-page-node-id="cgAyRzx5snRGRxuFADMU5w">PubMed 多领域每日新发表监测</div>
         </div>
       </div>
-      <div class="ctrls">
-        <div class="date-row">
-          <div class="field">
-            <label for="dFrom" data-i18n="lbl_from">起</label>
-            <input type="date" id="dFrom" aria-label="起始日期">
+      <div class="ctrls" data-page-node-id="k9EmUb1zh5Uc2GyjBJNVEb">
+        <div class="date-row" data-page-node-id="zPaBmKW9CBAYjqxXZp8oxw">
+          <div class="field" data-page-node-id="5Ctx6OaejaaXSaG2kC1YWQ">
+            <label for="dFrom" data-i18n="lbl_from" data-page-node-id="nAmD1E1TmH2Iq91cU0hj6I">起</label>
+            <input type="date" id="dFrom" aria-label="起始日期" data-page-node-id="vtGv3UqdMORAZMDFG0qiAH">
           </div>
-          <div class="field">
-            <label for="dTo" data-i18n="lbl_to">止</label>
-            <input type="date" id="dTo" aria-label="截止日期">
+          <div class="field" data-page-node-id="oMsO0dnK3SF90hsCmAiovw">
+            <label for="dTo" data-i18n="lbl_to" data-page-node-id="NYkGdUXpeGLBzY0Qjwxs8m">止</label>
+            <input type="date" id="dTo" aria-label="截止日期" data-page-node-id="zDigAY4agDEMgfoXi0sHs1">
           </div>
         </div>
-        <select id="quickRange" aria-label="快捷时间范围">
-          <option value="1" data-i18n="r_1">过去 1 天</option>
-          <option value="3" data-i18n="r_3">过去 3 天</option>
-          <option value="7" data-i18n="r_7">过去 7 天</option>
-          <option value="30" data-i18n="r_30">过去 30 天</option>
-          <option value="90" data-i18n="r_90">过去 90 天</option>
-          <option value="365" data-i18n="r_365">过去 1 年</option>
-          <option value="custom" data-i18n="custom">自定义</option>
+        <select id="quickRange" aria-label="快捷时间范围" data-page-node-id="z8YdgWorJP4Gg0hmfg3aVq">
+          <option value="1" data-i18n="r_1" data-page-node-id="GZUNMaSJZTtODm1Ge9WpAP">过去 1 天</option>
+          <option value="3" data-i18n="r_3" data-page-node-id="LLoKXOleBVVmnjXQmbZSEm">过去 3 天</option>
+          <option value="7" data-i18n="r_7" data-page-node-id="i410o616cmY2NU0idpFoBC">过去 7 天</option>
+          <option value="30" data-i18n="r_30" data-page-node-id="HwpVaEwuNrfXXG9956kuxU">过去 30 天</option>
+          <option value="90" data-i18n="r_90" data-page-node-id="vKBjSn98b7va7XVBeNEBLT">过去 90 天</option>
+          <option value="365" data-i18n="r_365" data-page-node-id="ilVs2qgGqwR9IBGG8STPbl">过去 1 年</option>
+          <option value="custom" data-i18n="custom" data-page-node-id="s5Aepl9Ppbi7wsZ9itbrhb">自定义</option>
         </select>
-        <div class="actions">
-          <button class="btn btn-pri" id="btnUpdCur">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-            <span id="btnUpdCurTxt" data-i18n="btn_update_cur">更新本页</span>
+        <div class="actions" data-page-node-id="ZEYVLJSXEAGL3IwB3vxD7l">
+          <button class="btn btn-pri" id="btnUpdCur" data-page-node-id="eTCyeNhVTOkZ3fgprjkExA">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="dpcG23EiTrkjfLOpymnU3N"><path d="M21 12a9 9 0 1 1-3-6.7" data-page-node-id="M5ssu8gl1aDorDE10N8SdW"/><path d="M21 4v5h-5" data-page-node-id="Y0OfS6CqsIXLBuJUbux1O7"/></svg>
+            <span id="btnUpdCurTxt" data-i18n="btn_update_cur" data-page-node-id="BP9ognGeWauLhvf8ZiWQLS">更新本页</span>
           </button>
-          <button class="btn" id="btnUpdAll" data-i18n="btn_update_all">更新全部</button>
-          <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言">中 / EN</button>
-          <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <button class="btn" id="btnUpdAll" data-i18n="btn_update_all" data-page-node-id="Ge6Vb3VPmFL2RIoKeTdYQc">更新全部</button>
+          <button class="btn btn-icon btn-ghost" id="btnLang" title="切换语言" aria-label="切换语言" data-page-node-id="6ZSZmNpKCghJarH8cZz0yz">中 / EN</button>
+          <button class="btn btn-icon btn-ghost" id="btnSettings" title="设置" aria-label="设置" data-i18n-title="btn_settings_title" data-page-node-id="xSAOJP0zoNYYHDcntMNvtV">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="ZxmDBrdRQGjpb1FzCivu4Z"><circle cx="12" cy="12" r="3" data-page-node-id="RUBB3AMLn77wWEvd1VO4Pa"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" data-page-node-id="t2mBFzXGu501ejOMwYMDjX"/></svg>
           </button>
         </div>
     </div>
-    <div class="prog hide" id="prog" style="width:100%"><i id="progBar"></i></div>
+    <div class="prog hide" id="prog" style="width:100%" data-page-node-id="svyNBjg37QfLd1FGO57ipe"><i id="progBar" data-page-node-id="r3ogoabI5xNKBxav528zcY"></i></div>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" data-page-node-id="mdJBQSpSblpGvgzbvDfR1V">
 
-  <section class="today" id="todayBox">
-    <div class="today-head">
-      <span class="dot" id="todayDot"></span>
-      <h2 data-i18n="today_h2">今天要处理</h2>
-      <span class="meta" id="todayMeta"></span>
-      <button class="btn btn-sm btn-ghost" id="btnIgnoreAll" data-i18n="btn_ignore_all" data-i18n-title="btn_ignore_all_title" title="忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）" disabled>忽略全部未处理</button>
-      <button class="btn btn-icon btn-ghost today-toggle" id="btnTodayToggle" data-i18n-title="today_toggle_title" title="折叠 / 展开" aria-label="折叠 / 展开" aria-expanded="true">
-        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  <section class="today" id="todayBox" data-page-node-id="HetLPQzlMySHGRcgnYkCYJ">
+    <div class="today-head" data-page-node-id="kn20lnvO1pH5JHBwzmiU95">
+      <span class="dot" id="todayDot" data-page-node-id="Q7csONbHJysjSSWciTiEf2"></span>
+      <h2 data-i18n="today_h2" data-page-node-id="zZiqO7yyf6TExQ738qKVTF">今天要处理</h2>
+      <span class="meta" id="todayMeta" data-page-node-id="RvjZLz1br8mxWO09PH3AI3"></span>
+      <button class="btn btn-sm btn-ghost" id="btnIgnoreAll" data-i18n="忽略全部" data-i18n-title="忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）" disabled data-page-node-id="CBmGdCep5ISLcSHYIBGrn0">忽略全部</button>
+      <button class="btn btn-icon btn-ghost today-toggle" id="btnTodayToggle" data-i18n-title="today_toggle_title" title="折叠 / 展开" aria-label="折叠 / 展开" aria-expanded="true" data-page-node-id="hu41hBRsAgxsYFy92b9RRE">
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="ktDQRJjmvH4UPkxmDvScu5"><path d="M6 9l6 6 6-6" data-page-node-id="D3YnbxQbrxJNHgkl3uFwd1"/></svg>
       </button>
     </div>
-    <div class="today-items" id="todayItems"></div>
+    <div class="today-items" id="todayItems" data-page-node-id="CQ4mgv1QfYifZnfASKG37k"></div>
   </section>
 
-  <div class="databar" id="databar">
-    <span class="st" id="dbStatus">数据保存在本机浏览器</span>
-    <span class="spacer"></span>
-    <button class="btn btn-sm" id="btnExport">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>
-      <span data-i18n="btn_export">导出 JSON 备份</span>
+  <div class="databar" id="databar" data-page-node-id="j3frCAWqwPNq89y39Ve1Om">
+    <span class="st" id="dbStatus" data-page-node-id="HSs5OWQGSk5l7QbofA1mCO">数据保存在本机浏览器</span>
+    <span class="spacer" data-page-node-id="CVnvlEyGAnDEUSGqyh8Zgy"></span>
+    <button class="btn btn-sm" id="btnExport" data-page-node-id="jxHb13p85nljaXKbXgquGo">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="TVJhSNQzq9ZIeRnUYxtxVp"><path d="M12 3v13" data-page-node-id="oS0yVaSBGDT5iu6ItDIY6i"/><path d="M6 11l6 6 6-6" data-page-node-id="I4GGoZomAR1rjhqnDrRGGt"/><path d="M4 21h16" data-page-node-id="cyGmOOHAMuKV5F3DhSfcpe"/></svg>
+      <span data-i18n="btn_export" data-page-node-id="M2GWC7KPlDXGHLmiozY5uG">导出 JSON 备份</span>
     </button>
-    <button class="btn btn-sm" id="btnImport">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V8"/><path d="M6 13l6-6 6 6"/><path d="M4 3h16"/></svg>
-      <span data-i18n="btn_import">导入恢复</span>
+    <button class="btn btn-sm" id="btnImport" data-page-node-id="fmhhxan5iGrkeF2x218iRS">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="b0MwDpL3YnnjDnLBF0ylHq"><path d="M12 21V8" data-page-node-id="c9xLNTifzezRS6h8ZSFdpe"/><path d="M6 13l6-6 6 6" data-page-node-id="lXtQCVvYnYv6btIee8LPVx"/><path d="M4 3h16" data-page-node-id="fyFbVKwds9bKCG1bG4hUTN"/></svg>
+      <span data-i18n="btn_import" data-page-node-id="XBtlglWKQvmJ4KSvLNQfYX">导入恢复</span>
     </button>
   </div>
 
-  <div id="bannerSlot"></div>
+  <div id="bannerSlot" data-page-node-id="T2H1bz8Mdh6zbH7ds25oo1"></div>
 
-  <nav class="tabs" id="tabs" role="tablist" aria-label="检索领域"></nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="检索领域" data-page-node-id="o1tuC7mJw6wzU6QZuVlyE2"></nav>
 
-  <section class="panel" id="panel" role="tabpanel"></section>
+  <section class="panel" id="panel" role="tabpanel" data-page-node-id="BoCI3gK19eSD6BxAlRgtCX"></section>
 
-  <p class="foot">
-    <span data-i18n="footer1">数据来源 NCBI PubMed E-utilities · 分区与影响因子为内置参考值，请以官方 JCR / 中科院分区为准</span><br>
-    <span id="foot2"></span><br>
-    <span class="foot-legal">
-      <span>&copy; 2026 <a href="https://github.com/yeahzelin" target="_blank" rel="noopener noreferrer">yeahzelin</a></span>
-      <span class="sep">·</span>
-      <span data-i18n="footer_lic">以 GPL-3.0 许可开源，不提供任何担保</span>
-      <span class="sep">·</span>
-      <a href="https://github.com/yeahzelin/PubMed-tracker" target="_blank" rel="noopener noreferrer" data-i18n="footer_src">源码</a>
-      <span class="sep">·</span>
-      <button type="button" class="linklike" id="btnAbout" data-i18n="footer_about">关于与许可</button>
+  <p class="foot" data-page-node-id="zKycNRy33dZ9u8ZLNVcfi3">
+    <span data-i18n="footer1" data-page-node-id="fejN36g6tEsj3acGp9gITm">数据来源 NCBI PubMed E-utilities · 分区与影响因子为内置参考值，请以官方 JCR / 中科院分区为准</span><br data-page-node-id="usWq5H4AVUHy5DatcnCPW1">
+    <span id="foot2" data-page-node-id="NvKPNgw71Ro26F5ggsIbMm"></span><br data-page-node-id="bpMRTHbhM3mHlCn73Sq2I7">
+    <span class="foot-legal" data-page-node-id="EjbzneML4h1vdHBl6rxdkq">
+      <span data-page-node-id="HzdjuYXOhHc71pbl7BWse9">&copy; 2026 <a href="https://github.com/yeahzelin" target="_blank" rel="noopener noreferrer" data-page-node-id="UIKUHPF2cZv8zRk7I4lDwx">yeahzelin</a></span>
+      <span class="sep" data-page-node-id="Am2mTdV6JY7KlZUEl2FUFA">·</span>
+      <span data-i18n="footer_lic" data-page-node-id="wLDghaTftS9xHIyFIc7oCO">以 GPL-3.0 许可开源，不提供任何担保</span>
+      <span class="sep" data-page-node-id="JzosqfGDp5zOlyeK3D4HIk">·</span>
+      <a href="https://github.com/yeahzelin/PubMed-tracker" target="_blank" rel="noopener noreferrer" data-i18n="footer_src" data-page-node-id="PLsqiCk2rPmSgf7YeaD28q">源码</a>
+      <span class="sep" data-page-node-id="u3tE0DPbZVWAogR4jM6PEu">·</span>
+      <button type="button" class="linklike" id="btnAbout" data-i18n="footer_about" data-page-node-id="9jM6J2gwBnHgJk1gJxemZR">关于与许可</button>
     </span>
   </p>
-  <span id="buildStamp" hidden>2026-09-11 21:00</span>
+  <span id="buildStamp" hidden data-page-node-id="yppWgUcMOcJm0iFjap3hBV">2026-09-14 11:35</span>
 </main>
 
-<div id="modalSlot"></div>
+<div id="modalSlot" data-page-node-id="e1crBMFVG45B4OitNpIYsE"></div>
 
 <script>
 /* ===== util.js ===== */
@@ -1029,7 +1029,7 @@ var I18N = {
   "已忽略 ": "Ignored ",
   "没有可忽略的条目": "Nothing to dismiss",
   "忽略失败：": "Dismiss failed: ",
-  "忽略全部未处理": "Ignore all pending",
+  "忽略全部": "Ignore all",
   "忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）": "Ignore all pending (removed from Today, kept in library)",
   "折叠 / 展开": "Collapse / expand",
   " 条文献记录，": " article records, ",

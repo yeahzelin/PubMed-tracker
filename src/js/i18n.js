@@ -35,7 +35,7 @@ var I18N = {
   "已忽略 ": "Ignored ",
   "没有可忽略的条目": "Nothing to dismiss",
   "忽略失败：": "Dismiss failed: ",
-  "忽略全部未处理": "Ignore all pending",
+  "忽略全部": "Ignore all",
   "忽略全部未处理文献（从「今天要处理」移除，文献仍保留在库中）": "Ignore all pending (removed from Today, kept in library)",
   "折叠 / 展开": "Collapse / expand",
   " 条文献记录，": " article records, ",
