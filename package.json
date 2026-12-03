@@ -1,0 +1,29 @@
+{
+  "name": "pubmed-tracker",
+  "version": "1.0.0",
+  "description": "Zero-dependency single-file web workbench that tracks daily new PubMed publications across multiple domains",
+  "main": "dist/pubmed-workbench.html",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yeahzelin/PubMed-tracker.git"
+  },
+  "keywords": [
+    "pubmed",
+    "literature",
+    "tracker",
+    "research"
+  ],
+  "author": "yeahzelin <yeahzelin@gmail.com>",
+  "license": "GPL-3.0-or-later",
+  "bugs": {
+    "url": "https://github.com/yeahzelin/PubMed-tracker/issues"
+  },
+  "homepage": "https://github.com/yeahzelin/PubMed-tracker#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.1.0"
+  }
+}
